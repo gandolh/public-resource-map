@@ -9,8 +9,8 @@ this file is generated from it, and a test fails when the two disagree.
 |---|---|---|---|---|---|---|---|---|
 | OpenStreetMap (`openstreetmap`) | osm | overpass-api.de | Every public place on the map, through the Overpass API | Synced into the database when an admin asks | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/) | Permitted | [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | 2026-06-28 |
 | Nominatim (`nominatim`) | geocoder | nominatim.openstreetmap.org | Coordinates for an event venue no OpenStreetMap place matched | Asked during an admin refresh, cached for good | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/) | Permitted | [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | 2026-06-28 |
-| OpenStreetMap tiles (`osm-tiles`) | tiles | tile.openstreetmap.org | The basemap when no CARTO key is set | Fetched by the visitor's browser | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/) | Permission pending | [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | never |
-| CARTO basemaps (`carto`) | tiles | basemaps.cartocdn.com | The basemap (Positron and Dark Matter) when a CARTO key is set | Fetched by the visitor's browser | [CARTO basemap terms](https://carto.com/attributions) | Permission pending | [© CARTO](https://carto.com/attributions) | never |
+| OpenStreetMap tiles (`osm-tiles`) | tiles | tile.openstreetmap.org | The basemap when no CARTO key is set | Fetched by the visitor's browser | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/) | Permitted | [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | 2026-11-28 |
+| CARTO basemaps (`carto`) | tiles | basemaps.cartocdn.com | The basemap (Positron and Dark Matter) when a CARTO key is set | Fetched by the visitor's browser | [CARTO basemap terms](https://carto.com/attributions) | Permitted | [© CARTO](https://carto.com/attributions) | 2026-11-28 |
 | Filarmonica Banatul (`filarmonica-banatul`) | event-publisher | filarmonicabanatul.ro | Concerts in Timișoara, from its public iCal feed | Read when an admin refreshes it; a person accepts each event | None stated | Permission pending | [Filarmonica Banatul](https://filarmonicabanatul.ro/evenimente/) | 2026-10-06 |
 | Teatrul Național Timișoara (`teatrul-national-timisoara`) | event-publisher | tntm.ro | Performances in Timișoara, from its public iCal feed | Read when an admin refreshes it; a person accepts each event | All rights reserved (site footer) | Permission pending | [Teatrul Național Timișoara](https://www.tntm.ro/) | 2026-10-06 |
 | iaBilet (`iabilet`) | event-publisher | iabilet.ro | Nothing in production; a proof-of-concept integration only | Read when an admin refreshes it; a person accepts each event | [iaBilet terms of use](https://www.iabilet.ro/terms/ro/) | **Forbidden** | [iaBilet](https://www.iabilet.ro/) | 2026-06-28 |
@@ -29,18 +29,6 @@ Only a `forbidden` source is kept off the public map; a `permission-pending` one
 A source is never left out of this list to hide it. To flip one, change its `reuse` in the registry,
 run `npm run sources`, and deploy: its rows leave (or come back to) the public places and events at once,
 and nothing is deleted.
-
-### OpenStreetMap tiles (`osm-tiles`)
-
-- **Reuse:** `permission-pending`. Nobody has recorded a check of its terms. The app uses it and credits it. A fork must read the terms itself before going public, then set `reuse` to `permitted` or `forbidden` and record the date.
-- **Terms:** The OSM Foundation's tile usage policy; no reading of it is recorded.
-- **Checked:** never. Research: [corpus/wiki/decisions-ui.md](corpus/wiki/decisions-ui.md).
-
-### CARTO basemaps (`carto`)
-
-- **Reuse:** `permission-pending`. Nobody has recorded a check of its terms. The app uses it and credits it. A fork must read the terms itself before going public, then set `reuse` to `permitted` or `forbidden` and record the date.
-- **Terms:** Served only with an API key since 2026-09-04; no reading of CARTO's terms is recorded.
-- **Checked:** never. Research: [corpus/wiki/decisions-ui.md](corpus/wiki/decisions-ui.md).
 
 ### Filarmonica Banatul (`filarmonica-banatul`)
 

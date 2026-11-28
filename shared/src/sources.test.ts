@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderDataSources } from "./data-sources.js";
-import { SOURCES, hostMatches, publisherForUrl, sourceById } from "./sources.js";
+import { SOURCES, hostMatches, publisherForUrl, sourceById, type SourceEntry } from "./sources.js";
 
 describe("the source registry", () => {
   it("has one entry per id, each kebab-case", () => {
@@ -14,7 +14,8 @@ describe("the source registry", () => {
   });
 
   it("calls nothing permitted that nobody checked", () => {
-    for (const s of SOURCES) {
+    const entries: readonly SourceEntry[] = SOURCES;
+    for (const s of entries) {
       if (s.termsCheckedOn === null) expect(s.reuse, s.id).not.toBe("permitted");
       else expect(s.termsCheckedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }

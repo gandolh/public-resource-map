@@ -961,3 +961,10 @@ Built. `deps` runs the install scoped to shared and the backend (745 → 307 MB 
 stage image 922 → 837 MB), and every stage is on `node:24.22.1-alpine`. The final image is 230 MB (229 before);
 on scratch data the migration and the API's health check pass. Ready for deploy:
 `node cli.ts public-resource-map server`. See [briefs/done/10-the-images-build-stage-installs-only-shared-and-backend.md](briefs/done/10-the-images-build-stage-installs-only-shared-and-backend.md).
+
+## [2026-11-28] maintenance | The basemap tiles' terms read
+
+In the owner's grill of open questions, the OSM tile usage policy and CARTO's basemap terms were read: both permit
+the map's use, so the registry marks `osm-tiles` and `carto` `permitted`, checked 2026-11-28, and `npm run sources`
+rewrote DATA_SOURCES.md without their carve-out. The registry test's type was widened, since no entry is unchecked
+now. Left to check: CARTO documents `?key=`, the map sends `?api_key=` ([open-questions.md](wiki/open-questions.md)).

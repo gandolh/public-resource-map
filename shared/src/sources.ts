@@ -101,11 +101,12 @@ export const SOURCES = [
     usedFor: "The basemap when no CARTO key is set",
     delivery: "live",
     licence: ODBL,
-    reuse: "permission-pending",
-    terms: "The OSM Foundation's tile usage policy; no reading of it is recorded.",
+    reuse: "permitted",
+    terms:
+      "The OSM Foundation's tile usage policy: interactive viewing in the browser is allowed with visible credit, the Referer kept and caching headers honoured; no bulk or offline download, no pre-seeding beyond the view, and heavy use may be blocked without notice.",
     attribution: OSM_CREDIT,
     attributionUrl: OSM_COPYRIGHT,
-    termsCheckedOn: null,
+    termsCheckedOn: "2026-11-28",
     research: BASEMAP,
   },
   {
@@ -116,11 +117,12 @@ export const SOURCES = [
     usedFor: "The basemap (Positron and Dark Matter) when a CARTO key is set",
     delivery: "live",
     licence: { name: "CARTO basemap terms", url: "https://carto.com/attributions" },
-    reuse: "permission-pending",
-    terms: "Served only with an API key since 2026-09-04; no reading of CARTO's terms is recorded.",
+    reuse: "permitted",
+    terms:
+      "CARTO's basemap terms (last updated 2026-09-29): served with an API key, free up to 5 million requests a month for non-commercial use, credit to both OpenStreetMap and CARTO; no bulk download, no server-side proxy or cache, no browser cache past 30 days.",
     attribution: { ro: "© CARTO", en: "© CARTO" },
     attributionUrl: "https://carto.com/attributions",
-    termsCheckedOn: null,
+    termsCheckedOn: "2026-11-28",
     research: BASEMAP,
   },
   {
