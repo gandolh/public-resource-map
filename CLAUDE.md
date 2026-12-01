@@ -33,8 +33,8 @@ A map of public places and what is on at them in Timișoara and București: a Fa
 - **No CI.** Don't add GitHub Actions, runners or other GitHub-specific automation.
 - **No pushes.** Commit locally on `main`. The owner pushes.
 - **Deploys are owner steps.** Write the exact commands in the brief's hand-back.
-- **No brief numbers in code comments.** Say what the code does and why; history belongs in `corpus/log.md`.
-- **Dates are absolute** (`2026-11-11`) in code comments and the corpus.
+- **No comments** (house style rule 24): names, types and tests say what the code does; history belongs in `corpus/log.md`.
+- **Dates are absolute** (`2026-11-11`) in the corpus.
 
 ## brief-board
 
