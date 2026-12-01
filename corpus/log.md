@@ -968,3 +968,7 @@ In the owner's grill of open questions, the OSM tile usage policy and CARTO's ba
 the map's use, so the registry marks `osm-tiles` and `carto` `permitted`, checked 2026-11-28, and `npm run sources`
 rewrote DATA_SOURCES.md without their carve-out. The registry test's type was widened, since no entry is unchecked
 now. Left to check: CARTO documents `?key=`, the map sends `?api_key=` ([open-questions.md](wiki/open-questions.md)).
+
+## [2026-12-01] brief | Brief 12: Find the AI tells in CivicMap's UI text
+
+Filed from the owner's ask of 2026-12-01 to unslop the UIs, one research brief per project with an interface. It reads the UI text against the unslop skill's patterns, presents the findings in `wiki/ui-text.md`, and puts the proposed changes in a todo for the owner's go. No code changes. See [briefs/todo/12-find-the-ai-tells-in-the-ui-text.md](briefs/todo/12-find-the-ai-tells-in-the-ui-text.md).
