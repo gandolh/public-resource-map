@@ -976,3 +976,7 @@ Filed from the owner's ask of 2026-12-01 to unslop the UIs, one research brief p
 ## [2026-12-01] brief | Brief 12 widened to the look
 
 The owner asked for the look as well as the words. The brief now also runs impeccable's detector over the UI source and reads the main screens against its product slop test; a change to an approved look is an Owner call. Its output moves to `wiki/ai-tells.md` and `todos/unslop-the-ui.md`. See [briefs/todo/12-find-the-ai-tells-in-the-ui-text.md](briefs/todo/12-find-the-ai-tells-in-the-ui-text.md).
+
+## [2026-12-01] research | Brief 12: the AI tells in CivicMap's UI text and look
+
+Done. [wiki/ai-tells.md](wiki/ai-tells.md) shows what an unslop pass would change: 33 Change findings for the words (em dashes, colon connectors, "Log in" against "Sign in") and 2 for the look, 5 owner calls. The detector found nothing in `ui/app`. [The todo](todos/unslop-the-ui.md) waits for the owner's go. No code changed.
