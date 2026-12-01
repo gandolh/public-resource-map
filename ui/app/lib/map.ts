@@ -24,11 +24,6 @@ const escapeHtml = (text: string) =>
 const anchor = (href: string, text: string) =>
   `<a href="${escapeHtml(href)}" target="_blank" rel="noreferrer">${escapeHtml(text)}</a>`;
 
-/**
- * One source's credit as Leaflet's attribution control takes it (HTML), from the registry: its
- * credit text, linked, and its licence when that has a page of its own. "© OpenStreetMap
- * contributors" is the wording the OSM Foundation's attribution guidelines ask for.
- */
 export function creditHtml(id: SourceId, lang: Lang): string {
   const source = sourceById(id);
   if (!source) return "";
