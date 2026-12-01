@@ -11,13 +11,6 @@ import { cn } from "~/lib/utils";
 
 export const meta: MetaFunction = () => [{ title: "Admin — CivicMap" }];
 
-/**
- * The admin shell: its own layout and sidebar, not the public
- * Navbar, because it is a different audience doing a different job. Its route
- * modules are split from the public bundle by React Router, so a visitor never
- * downloads them. The server is the real gate (every admin route is 401/403
- * for anyone whose prm role is not `admin`); this one only decides what to show.
- */
 export default function AdminLayout() {
   return (
     <AppProviders>

@@ -7,11 +7,6 @@ import type {
 } from "@public-resource-map/shared";
 import { ApiRequestError } from "~/lib/api";
 
-/**
- * The signed-in person's favourites and inbox. Same origin, under
- * the API prefix, so prm's session cookie (`Path=/prm-api`) rides along.
- */
-
 const API_BASE = import.meta.env.VITE_API_URL ?? "/prm-api";
 
 export type FavoriteKind = "place" | "event";
@@ -36,7 +31,6 @@ export const meApi = {
   removeFavorite: (kind: FavoriteKind, id: string) => send<void>("DELETE", path(kind, id)),
   inbox: () => send<InboxDto>("GET", "/api/notifications"),
   markRead: (input: MarkReadInput) => send<{ read: number }>("POST", "/api/notifications/read", input),
-  /** Your past events: saved ones, and those at places you follow. */
   myArchive: (categories: string[], page: number) =>
     send<PaginatedResponse<WhatsOnItem>>(
       "GET",

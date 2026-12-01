@@ -1,9 +1,3 @@
-/**
- * The anonymous-write guard. The four write routes on places and events were registered with no
- * guard, so anyone could delete places or publish unreviewed events. They are
- * admin-only now, and deleting a row something still references is a 409, not
- * a 500.
- */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { buildTestApp, type TestApp } from "../harness.js";
 
@@ -54,7 +48,6 @@ async function createEvent(cookie: string, placeId: string): Promise<string> {
   return (res.json() as { id: string }).id;
 }
 
-/** Each route, as a request builder needing whatever ids it touches. */
 async function routes(admin: string) {
   const placeId = await createPlace(admin);
   const eventId = await createEvent(admin, placeId);

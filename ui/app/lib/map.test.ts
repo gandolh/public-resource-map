@@ -12,7 +12,6 @@ describe("the map's credits, from the source registry", () => {
   });
 
   it("name the tiles once: the OSM tiles' credit is OpenStreetMap's", () => {
-    // No CARTO key in the tests, so the tiles are OpenStreetMap's.
     expect(mapCredits("en")).toHaveLength(1);
   });
 

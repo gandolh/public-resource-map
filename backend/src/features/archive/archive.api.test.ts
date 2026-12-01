@@ -2,8 +2,6 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { buildTestApp, type TestApp } from "../../test/harness.js";
 import { event, favoriteEvent, favoritePlace, place } from "../../db/schema.js";
 
-/** What happened, newest first; yours and the city's. */
-
 let t: TestApp;
 const hour = 60 * 60 * 1000;
 const ago = (hours: number) => new Date(Date.now() - hours * hour).toISOString();
@@ -70,7 +68,6 @@ describe("GET /api/archive/mine", () => {
     const { cookie } = await t.signIn("user", "me");
     t.db.insert(favoriteEvent).values({ subject: "me", eventId: ids["in bucharest"] }).run();
     t.db.insert(favoritePlace).values({ subject: "me", placeId: tm }).run();
-    // Someone else's favourites are not mine.
     t.db.insert(favoriteEvent).values({ subject: "other", eventId: ids["last week"] }).run();
 
     const res = await t.app.inject({ method: "GET", url: "/api/archive/mine", headers: { cookie } });

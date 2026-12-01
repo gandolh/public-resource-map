@@ -3,13 +3,11 @@ import type { FastifyError, FastifyPluginAsync } from "fastify";
 import fp from "fastify-plugin";
 import { ApiError } from "../lib/api-error.js";
 
-/** The one error body, the shape every handler already sends: the UI reads `message`. */
 interface ErrorBody {
   code: string;
   message: string;
 }
 
-/** The code a schema failure answers with, by where the input was. */
 const INVALID: Record<string, string> = {
   querystring: "INVALID_QUERY",
   body: "INVALID_BODY",
@@ -17,26 +15,11 @@ const INVALID: Record<string, string> = {
   headers: "INVALID_HEADERS",
 };
 
-/** The status a thrown value carries, if it carries one (Fastify's own errors and its plugins' do). */
 function statusOf(error: unknown): number | undefined {
   if (typeof error !== "object" || error === null || !("statusCode" in error)) return undefined;
   return typeof error.statusCode === "number" ? error.statusCode : undefined;
 }
 
-/**
- * The one error handler, and the not-found handler. Wrapped in fastify-plugin, so they are set on
- * the root and every route inherits them.
- *
- * - An `ApiError` answers its code's status with its message.
- * - A request that fails its route schema answers 400, coded by where the input was
- *   (`INVALID_QUERY`, `INVALID_BODY`, `INVALID_PARAMS`), with the first issue's path and message.
- * - A 4xx that Fastify or a plugin raised (bad JSON, a body too large, an unsupported media type)
- *   keeps its status, its code and its message, which Fastify wrote for clients.
- * - A reply that doesn't match its response schema is a bug, never the client's fault: a 500.
- * - Anything else is a 5xx with a fixed message, logged with the request: the 503 an error such as
- *   Ward's `WardUnavailableError` carries keeps its status, everything else is a 500. A thrown
- *   message never reaches the client: Fastify's default handler sent it, a 500's included.
- */
 const errorHandling: FastifyPluginAsync = async (app) => {
   app.setErrorHandler((error: unknown, request, reply) => {
     if (error instanceof ApiError) {
@@ -61,7 +44,6 @@ const errorHandling: FastifyPluginAsync = async (app) => {
     }
 
     if (error instanceof ResponseSerializationError) {
-      // The issues stay out of the log: they quote the reply, which can be a person's inbox.
       request.log.error(
         { code: error.code, name: error.name },
         `${error.method} ${error.url}: the reply doesn't match its schema`,

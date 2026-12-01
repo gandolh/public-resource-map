@@ -10,18 +10,6 @@ import {
   type OsmPlaceInput,
 } from "../features/osm/index.js";
 
-/**
- * Refresh the frozen OSM fixture that `db:seed` loads. This is the
- * only part of seeding that touches the network: it runs the same Overpass
- * query and normalisation as the admin "Sync from OSM" button, once per city,
- * and writes the result to `fixtures/osm-places.json`, sorted so a refresh
- * diffs as changed rows rather than a reshuffle.
- *
- *   npm run db:capture-osm -w backend
- *
- * Overpass is a shared public service: run this by hand, rarely, never in CI.
- */
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const out = path.resolve(__dirname, "fixtures/osm-places.json");
 const fetchOverpass = overpassFetcher(loadOverpassUrl());
@@ -32,7 +20,6 @@ export interface OsmFixture {
   places: OsmPlaceInput[];
 }
 
-/** Overpass answers 429/504 when busy; wait and ask again, a few times. */
 async function withRetry<T>(run: () => Promise<T>, attempts = 4): Promise<T> {
   for (let i = 1; ; i++) {
     try {
@@ -64,7 +51,6 @@ async function capture() {
     source: "© OpenStreetMap contributors, ODbL — via the Overpass API",
     places,
   };
-  // One place per line: small, and a refresh diffs row by row.
   const rows = fixture.places.map((p) => JSON.stringify(p)).join(",\n");
   fs.writeFileSync(
     out,

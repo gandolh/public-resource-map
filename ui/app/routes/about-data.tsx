@@ -13,10 +13,6 @@ export const meta: MetaFunction = () => [
   },
 ];
 
-/**
- * Where a source publisher writes to be removed. Configured per deploy, never
- * guessed: an address on this page is a promise someone reads that inbox.
- */
 const CONTACT = (import.meta.env.VITE_DATA_CONTACT as string | undefined)?.trim() || null;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -42,7 +38,6 @@ function Out({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-/** A source's credit from the registry, linked; with its licence when that has a page of its own. */
 function Credit({ source, lang }: { source: SourceEntry | undefined; lang: Lang }) {
   if (!source) return null;
   const { url, name } = source.licence;
@@ -59,15 +54,8 @@ function Credit({ source, lang }: { source: SourceEntry | undefined; lang: Lang 
   );
 }
 
-/** The event publishers the app may show, from the registry: a forbidden one is not on the map. */
 const PUBLISHERS = SOURCES.filter((s) => s.kind === "event-publisher" && s.reuse !== "forbidden");
 
-/**
- * "About the data": the licences the map runs under and the
- * posture the app takes towards its sources, stated where a resident, a
- * publisher or the OSM Foundation can find it. The credits come from the source registry
- * (`shared/src/sources.ts`); the prose is the dictionary's.
- */
 export default function AboutDataRoute() {
   const { t, lang } = useI18n();
 
@@ -84,7 +72,6 @@ export default function AboutDataRoute() {
 
         <Section title={t("about.mapTitle")}>
           <p>{usingCarto ? t("about.mapCarto") : t("about.mapOsm")}</p>
-          {/* The OSM tiles' credit is the places' credit, already above. */}
           {usingCarto && <Credit source={sourceById(TILE_SOURCE)} lang={lang} />}
         </Section>
 

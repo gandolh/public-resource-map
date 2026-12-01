@@ -16,7 +16,6 @@ describe("the error and not-found handlers", () => {
   });
 
   it("answers a thrown error with a fixed 500, never its message", async () => {
-    // The database closed under the app: better-sqlite3 throws "The database connection is not open".
     t.sqlite.close();
     const res = await t.app.inject({ method: "GET", url: "/api/places" });
     expect(res.statusCode).toBe(500);

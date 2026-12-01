@@ -1,12 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { test, expect } from "./fixtures";
 
-/**
- * TP-05, prm's own way in (since 2026-10-13): the navbar leads to
- * prm's login and register pages and comes back to the page it left from.
- * "Sign in with Ward" is off in this stack (no Ward), so the button is not
- * shown; its round trip is walked by hand against the local Ward.
- */
 test("Log in and Create account return to the page they were opened on", async ({ page }) => {
   await page.goto("whats-on?x=1");
   await page.getByRole("button", { name: "Account", exact: true }).click();
@@ -21,7 +15,6 @@ test("the demo user logs in on prm's login page and lands back where they starte
   await page.getByRole("button", { name: "Account", exact: true }).click();
   await page.getByRole("menuitem", { name: "Log in" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Log in" })).toBeVisible();
-  // No Ward in this stack, so no Ward button.
   await expect(page.getByRole("button", { name: "Sign in with Ward" })).toHaveCount(0);
 
   await page.getByLabel("Username").fill("e2e-demo");

@@ -5,11 +5,6 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "~/lib/i18n";
 import { WardLink } from "./WardLink";
 
-/**
- * What the Ward section decides: it sends the typed password, and a refusal stays beside the
- * field with focus back on it. The hooks are the library's own, over a stubbed `fetch`.
- */
-
 let root: Root | null = null;
 let host: HTMLElement | null = null;
 const calls: { url: string; body: unknown }[] = [];
@@ -68,7 +63,6 @@ async function submitWith(password: string) {
 describe("WardLink", () => {
   it("link sends the typed password", async () => {
     stubServer(200, { url: "https://ward.test/auth" });
-    // jsdom can't navigate; the library assigns window.location after a good answer.
     await show({ linked: false });
     await submitWith("hunter2-hunter2").catch(() => undefined);
     expect(calls.at(-1)).toMatchObject({

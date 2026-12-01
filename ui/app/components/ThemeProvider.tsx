@@ -22,11 +22,6 @@ const initialState: ThemeProviderState = {
 
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 
-/**
- * Light, Dark or System, kept on this device. A first visit is light, whatever the operating system
- * says; System follows the operating system and its changes. The resolved theme is `data-theme` on
- * <html>, which the stylesheet's tokens and its `dark:` variant read.
- */
 export function ThemeProvider({
   children,
   defaultTheme = "light",
@@ -41,7 +36,6 @@ export function ThemeProvider({
   useEffect(() => {
     applyTheme(theme);
     if (theme !== "system") return;
-    // System follows the operating system live.
     const query = window.matchMedia("(prefers-color-scheme: dark)");
     const follow = () => applyTheme("system");
     query.addEventListener("change", follow);

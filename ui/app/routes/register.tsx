@@ -8,15 +8,8 @@ import { useI18n } from "~/lib/i18n";
 
 export const meta: MetaFunction = () => [{ title: "Cont nou — CivicMap" }];
 
-/** The library's minimum (`MIN_PASSWORD_LENGTH`); the server is what enforces it. */
 const MIN_PASSWORD = 8;
 
-/**
- * prm's own register page (since 2026-10-13; the owner chose a
- * local page on 2026-10-13). prm is the one app in the estate with one. A
- * username and a password, and no email: Ward holds addresses, so a person
- * who wants mail links a Ward account from settings.
- */
 export default function RegisterRoute() {
   const { t } = useI18n();
   const navigate = useNavigate();

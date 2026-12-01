@@ -12,10 +12,7 @@ import {
   type SourceAdapter,
 } from "./adapters.js";
 
-// The User-Agent the settings give by default.
 const fetchText = textFetcher(loadConfig({ PUBLIC_ORIGIN: "http://localhost:5173" }).ingestUserAgent);
-
-/** The real fetch path: a local server stands in for a publisher's feed. */
 
 const ICS = [
   "BEGIN:VCALENDAR",
@@ -100,7 +97,6 @@ describe("an adapter names the publishers it reads", () => {
     expect(publisherOfRow(row("https://filarmonicabanatul.ro/evenimente/?ical=1"), builtInAdapters, SOURCES)?.id).toBe(
       "filarmonica-banatul",
     );
-    // In the registry, but the iCal adapter does not read it; and a host no entry has.
     expect(publisherOfRow(row("https://www.iabilet.ro/x.ics"), builtInAdapters, SOURCES)).toBeUndefined();
     expect(publisherOfRow(row("https://example.org/x.ics"), builtInAdapters, SOURCES)).toBeUndefined();
     expect(

@@ -1,11 +1,6 @@
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
 
-/**
- * Draw-to-filter, with real mouse input: Playwright's mouse sends
- * genuine pointer events, so this drives the same path a hand does.
- */
-
 const placesLabel = (page: Page) =>
   page
     .locator("p.tnum")
@@ -27,7 +22,6 @@ test("a freehand loop narrows the map to the places inside it", async ({ page })
   await page.getByRole("button", { name: "Draw an area" }).click();
   await expect(page.getByText("Circle the area: press and drag.")).toBeVisible();
 
-  // A small loop around the city centre, where the seeded places cluster.
   const box = await mapBox(page);
   const cx = box.x + box.width / 2;
   const cy = box.y + box.height / 2;
@@ -60,7 +54,6 @@ test("a polygon carries over to what's on, and a city change clears it with a no
   await page.getByRole("button", { name: "Draw an area" }).click();
   await page.getByRole("radio", { name: "Polygon" }).click();
 
-  // A tight triangle around the centre, then Done.
   const box = await mapBox(page);
   const cx = box.x + box.width / 2;
   const cy = box.y + box.height / 2;

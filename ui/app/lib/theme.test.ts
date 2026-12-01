@@ -5,7 +5,6 @@ import { THEME_BOOT_SCRIPT, THEME_COLORS, THEME_KEY } from "./theme";
 
 const css = readFileSync(new URL("../app.css", import.meta.url), "utf8");
 
-/** Runs the boot script against a fake page and returns what it left behind. */
 function boot({
   stored,
   systemDark = false,
@@ -54,7 +53,6 @@ describe("the theme boot script", () => {
 });
 
 describe("the stylesheet and the theme", () => {
-  /** The value of `--bg` inside the block that opens with `selector`. */
   const bg = (selector: string) => {
     const block = css.slice(css.indexOf(`\n${selector} {`));
     return /--bg:\s*(#[0-9a-f]{6})/i.exec(block)?.[1];

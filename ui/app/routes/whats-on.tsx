@@ -18,11 +18,6 @@ export const meta: MetaFunction = () => [
   { name: "description", content: "Tot ce urmează la locurile publice din oraș." },
 ];
 
-/**
- * The citywide index — a date-first lens on exactly what the map shows. It
- * honours the same city, chips and timing lens, and every row links back to
- * its place, so this is never a second, competing model of the data.
- */
 export default function WhatsOnRoute() {
   const { t, tn } = useI18n();
   const city = useAppStore((s) => s.city);
@@ -37,7 +32,6 @@ export default function WhatsOnRoute() {
     lens,
     everything: area !== null,
   });
-  // The map's drawn area applies here too: the same filters, always.
   const items = (data?.data ?? []).filter((i) => inArea(i.place.coordinates, area));
   const total = area ? items.length : (data?.total ?? 0);
   const groups = groupByDay(items, (i) => ({ start: i.event.startDate, end: i.event.endDate }));

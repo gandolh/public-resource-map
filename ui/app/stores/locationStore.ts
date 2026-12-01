@@ -1,17 +1,14 @@
 import { create } from "zustand";
 import type { Coordinates } from "@public-resource-map/shared";
 
-/** Bucharest — used until (or unless) the browser grants geolocation. */
 export const DEFAULT_CENTER: Coordinates = { lat: 44.4268, lng: 26.1025 };
 
 interface LocationState {
   coords: Coordinates | null;
   loading: boolean;
   error: string | null;
-  /** True once a geolocation request has been started, so we only ask once. */
   requested: boolean;
   requestLocation: () => void;
-  /** Let the user ask again after a denial they have since fixed. */
   retryLocation: () => void;
 }
 

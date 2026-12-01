@@ -8,7 +8,6 @@ import { ToastHost } from "./ui/toast";
 import { I18nProvider } from "~/lib/i18n";
 import { queryClient } from "~/lib/queryClient";
 
-/** Data, language and theme: what the public site and the admin shell share. */
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>

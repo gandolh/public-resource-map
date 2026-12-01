@@ -4,49 +4,21 @@ import { event, notification, notificationEvent, place } from "../../db/schema.j
 import { WardUnavailableError } from "../../plugins/auth/index.js";
 import { APP_TZ, zonedParts } from "../../lib/time.js";
 
-/**
- * Notification email (decisions.md → Favorites & notifications).
- *
- * prm holds no addresses, so Ward sends each mail on prm's behalf (`POST
- * /notify`), through the shared library's `notifyUser`. Only a user with a
- * Ward account linked has an address Ward knows; a local-only user's rows are
- * marked without a mail (the inbox still has them, and settings says so).
- * This sweep takes the inbox rows not yet mailed (`emailed_at IS NULL`) and
- * sends one mail per row. Rows are already coalesced where they are
- * written: an accept batch makes one new-events row per follower per place
- * (`notifyNewEvents`), so one mail per row is one mail per batch, as the inbox
- * shows one item.
- *
- * `emailed_at` is set when Ward answers, sent or refused: a refusal is final,
- * and the inbox still has the item. When Ward cannot be asked (down, prm's
- * client key refused, or Ward not configured) the row stays null and the sweep stops; the next sweep retries.
- * A row whose news is already past is marked without a mail.
- */
-
-/** One mail: a single-line subject (Ward prefixes "[prm]") and plain text. */
 export interface MailMessage {
   mailSubject: string;
   text: string;
 }
 
-/**
- * Mail one user, by local id. `reason: "not_linked"` is a user with no Ward
- * account, for whom no call was made. Throws `WardUnavailableError` when Ward
- * cannot be asked.
- */
 export type SendNotification = (
   userId: string,
   message: MailMessage,
 ) => Promise<{ sent: boolean; reason?: "not_linked" }>;
-/** The two calls the sweep makes on Fastify's logger. */
 export interface MailLog {
   info(msg: string): void;
   error(obj: object, msg: string): void;
 }
 
-/** Rows one sweep takes, oldest first. Ward allows prm 2,000 calls a day. */
 export const MAIL_BATCH = 500;
-/** Events listed in one new-events mail; the rest are counted. */
 const MAX_LISTED = 20;
 
 const dayFmt = new Intl.DateTimeFormat("ro-RO", {
@@ -63,7 +35,6 @@ const clockFmt = new Intl.DateTimeFormat("ro-RO", {
 });
 const plural = new Intl.PluralRules("ro");
 
-/** One line for a mail subject or a list item: no control characters, no runs of space. */
 export function oneLine(text: string, max = 200): string {
   // eslint-disable-next-line no-control-regex
   const flat = text.replace(/[\u0000-\u001f\u007f\s]+/g, " ").trim();
@@ -81,7 +52,6 @@ interface Listed {
   startDate: string;
 }
 
-/** The inbox's wording, in Romanian: "3 evenimente noi la Muzeul de Artă". */
 export function newEventsMail(placeName: string, events: Listed[], link: string) {
   const n = events.length;
   const form = plural.select(n);
@@ -102,7 +72,6 @@ export function newEventsMail(placeName: string, events: Listed[], link: string)
   };
 }
 
-/** "Mâine: {title}, la {place}", or "Azi" when a retried mail goes out on the day itself. */
 export function reminderMail(title: string, placeName: string, startDate: string, link: string, now: Date) {
   const at = new Date(startDate);
   const day = sameBucharestDay(at, now) ? "Azi" : "Mâine";
@@ -123,7 +92,6 @@ type Row = {
   placeRetiredAt: string | null;
 };
 
-/** The mail for one row, or null when its news is past (or its place is gone). */
 function compose(db: DB, row: Row, now: Date, base: string): MailMessage | null {
   if (!row.placeId || !row.placeName || row.placeRetiredAt) return null;
   const link = `${base}/places/${row.placeId}`;
@@ -159,13 +127,9 @@ function compose(db: DB, row: Row, now: Date, base: string): MailMessage | null 
 
 export interface MailSweepResult {
   sent: number;
-  /** Ward answered `{ sent: false }`; final. */
   refused: number;
-  /** The user has no Ward account linked, so no address: final, no call made. */
   unlinked: number;
-  /** Already past, or the place is gone: marked, not mailed. */
   skipped: number;
-  /** Ward could not be asked; the rest wait for the next sweep. */
   deferred: boolean;
 }
 
@@ -194,8 +158,6 @@ export async function runMailSweep(
     .limit(MAIL_BATCH)
     .all();
 
-  // Marked one row at a time, right after Ward answers, so a crash mid-sweep
-  // can repeat at most the one mail in flight.
   const mark = (id: string) =>
     db.update(notification).set({ emailedAt: now.toISOString() }).where(eq(notification.id, id)).run();
 
@@ -208,12 +170,8 @@ export async function runMailSweep(
     }
     let answer: Awaited<ReturnType<SendNotification>>;
     try {
-      // `subject` is the row's owner: a local user id since 2026-10-13.
       answer = await send(row.subject, mail);
     } catch (err) {
-      // `WardConfigurationError` (prm's client key refused) is a
-      // `WardUnavailableError` too, and is treated the same: nothing is marked,
-      // so fixing the key or Ward coming back resumes sending on the next sweep.
       if (err instanceof WardUnavailableError) {
         log.error({ err }, "notification mail: Ward cannot be asked; unsent rows wait for the next sweep");
         result.deferred = true;
@@ -230,22 +188,14 @@ export async function runMailSweep(
 }
 
 export interface MailSweeper {
-  /** Run a sweep soon, in the background. A kick during a run queues one more. */
   kick(): void;
-  /** Resolves once no sweep is running. */
   idle(): Promise<void>;
 }
 
-/**
- * The one runner for the sweep, so two never overlap and mail a row twice.
- * Kicked after an accept that wrote inbox rows and after the 09:00 reminder
- * sweep; never awaited by a request (`setImmediate`, after the response).
- */
 export function createMailSweeper(
   db: DB,
   send: SendNotification,
   log: MailLog,
-  /** Where links point: `config.appUrl`. */
   base: string,
   clock: () => Date = () => new Date(),
 ): MailSweeper {

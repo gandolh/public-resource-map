@@ -5,18 +5,12 @@ import { cn } from "~/lib/utils";
 
 interface ChipProps extends Omit<ComponentProps<typeof Toggle>, "children" | "className" | "pressed"> {
   active?: boolean;
-  /** The category's glyph, drawn in its hue, so colour is never the only signal. */
   icon?: ReactNode;
   count?: number;
   className?: string;
   children: ReactNode;
 }
 
-/**
- * The pill shape is reserved for filters. Nothing else in the system is fully
- * rounded, so a pill always means "this narrows what you are looking at".
- * Several chips can be on at once, so each is a Toggle, not a radio.
- */
 export function Chip({ active = false, icon, count, className, children, ...props }: ChipProps) {
   return (
     <Toggle

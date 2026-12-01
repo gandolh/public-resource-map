@@ -9,10 +9,7 @@ import { WardConfigurationError, WardUnavailableError } from "../../../vendor/wa
 import { createFakeWard } from "../../test/fake-ward.js";
 import { SOURCES } from "@public-resource-map/shared";
 
-/** Notification email through Ward, once per inbox row. */
-
 const BASE = "https://example.ro/prm";
-// 1 August 2026, 09:00 in Bucharest (EEST, UTC+3).
 const now = new Date("2026-08-01T06:00:00.000Z");
 const quiet = { info: () => {}, error: () => {} };
 
@@ -36,7 +33,6 @@ function eventAt(startDate: string, title = `e@${startDate}`) {
     .id;
 }
 
-/** A send stub that records what it was asked (by user id), answering `answer` (or throwing it). */
 function ward(answer: () => Promise<{ sent: boolean; reason?: "not_linked" }> = async () => ({ sent: true })) {
   const asked: { subject: string; mailSubject: string; text: string }[] = [];
   const send: SendNotification = (userId, message) => {
@@ -49,7 +45,6 @@ function ward(answer: () => Promise<{ sent: boolean; reason?: "not_linked" }> = 
 const unsent = () => t.db.select().from(notification).where(isNull(notification.emailedAt)).all();
 const sweep = (send: SendNotification) => runMailSweep(t.db, send, now, quiet, BASE);
 
-/** Two followers of the place, an accept batch of three events there, and one favourited event for tomorrow. */
 function inbox() {
   for (const subject of ["ana", "dan"]) t.db.insert(favoritePlace).values({ subject, placeId }).run();
   const batch = [
@@ -182,7 +177,6 @@ describe("the mail's text", () => {
 
 describe("the trigger", () => {
   it("an accept that notifies followers mails the Ward-linked ones after the response, through Ward", async () => {
-    // This test's app has Ward on; `ana` is linked, `dan` is local only.
     await t.close();
     const fake = await createFakeWard();
     t = await buildTestApp({ ward: fake.client });
@@ -220,7 +214,6 @@ describe("the trigger", () => {
     });
     expect(res.json().notified).toBe(2);
     await t.context.notifyMail.idle();
-    // Ward is asked by subject, never by prm's id; dan has no address at Ward.
     expect(fake.mails).toHaveLength(1);
     expect(fake.mails[0]).toMatchObject({ subject: "ward-ana", mailSubject: "1 eveniment nou la Muzeul de Artă" });
     expect(unsent()).toHaveLength(0);

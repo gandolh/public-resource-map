@@ -1,15 +1,6 @@
 import type { EventCategory, PlaceCategory } from "@public-resource-map/shared";
 import type { CSSProperties } from "react";
 
-/**
- * One category icon set, authored on a 24 grid at stroke 2 with round caps, and
- * stored as raw path data so the *same* drawing can be rendered by React in the
- * panel and injected as a string into a Leaflet `divIcon` on the map. Two
- * sources would drift, and the pin and its list row would stop agreeing.
- *
- * Category colour is never the only signal: every place shows an icon and a
- * written label alongside its hue.
- */
 export const CATEGORY_PATHS: Record<PlaceCategory, string> = {
   park: '<path d="M12 21v-3"/><path d="M6.5 18h11L12 9.5z"/><path d="M8 12h8L12 4z"/>',
   library:
@@ -39,7 +30,6 @@ export const CATEGORY_PATHS: Record<PlaceCategory, string> = {
     '<circle cx="12" cy="10.6" r="2.2"/>',
 };
 
-/** Tailwind text/background utilities are generated from these token names. */
 export const CATEGORY_VAR: Record<PlaceCategory, string> = {
   park: "--cat-park",
   library: "--cat-library",
@@ -58,22 +48,18 @@ export function categoryColor(category: PlaceCategory): string {
   return `var(${CATEGORY_VAR[category] ?? CATEGORY_VAR.other})`;
 }
 
-/** The category hue as `--cat` on an element, for `text-(color:--cat)`, `bg-(--cat)` and the like. */
 export function catVar(color: string): CSSProperties {
   return { "--cat": color } as CSSProperties;
 }
 
-/** i18n key for the plural (filter chip) form, e.g. "Museums". */
 export function categoryLabelKey(category: PlaceCategory): string {
   return `cat.${category}`;
 }
 
-/** i18n key for the singular (one place's type) form, e.g. "Museum". */
 export function categoryNameKey(category: PlaceCategory): string {
   return `cat.one.${category}`;
 }
 
-/** Raw markup for a Leaflet `divIcon`, where React cannot reach. */
 export function categoryIconMarkup(category: PlaceCategory, size: number, color: string): string {
   const paths = CATEGORY_PATHS[category] ?? CATEGORY_PATHS.other;
   return (
@@ -113,11 +99,6 @@ export function CategoryIcon({
   );
 }
 
-/**
- * Event categories borrow the place palette rather than introducing eight more
- * hues. Two taxonomies, one set of colours: a rainbow of sixteen would stop any
- * single hue meaning anything, and the two enums never appear on the same mark.
- */
 const EVENT_TO_PLACE_HUE: Record<EventCategory, PlaceCategory> = {
   concert: "theater",
   theater: "theater",
@@ -129,12 +110,10 @@ const EVENT_TO_PLACE_HUE: Record<EventCategory, PlaceCategory> = {
   other: "other",
 };
 
-/** The place category whose glyph and hue an event category borrows. */
 export function eventPlaceCategory(category: EventCategory): PlaceCategory {
   return EVENT_TO_PLACE_HUE[category] ?? "other";
 }
 
-/** A category's glyph in its own hue, for chips and event lines. */
 export function HuedIcon({ category, size = 14 }: { category: PlaceCategory; size?: number }) {
   return (
     <span className="inline-flex shrink-0 text-(--cat)" style={catVar(categoryColor(category))}>

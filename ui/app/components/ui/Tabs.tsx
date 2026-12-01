@@ -4,10 +4,8 @@ import { cn } from "~/lib/utils";
 
 type WithClass<P> = Omit<P, "className"> & { className?: string };
 
-/** The root renders a plain `<div>` with no look of its own. */
 export const Tabs = BaseTabs.Root;
 
-/** The row of tabs. Arrow keys choose (`activateOnFocus`): nothing is saved by moving between panels. */
 export function TabsList({ className, ...props }: WithClass<ComponentProps<typeof BaseTabs.List>>) {
   return <BaseTabs.List activateOnFocus {...props} className={cn("flex gap-5 border-b border-line", className)} />;
 }

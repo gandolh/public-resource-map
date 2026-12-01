@@ -16,28 +16,18 @@ import { Skeleton } from "~/components/ui/Skeleton";
 import { StateBlock } from "~/components/ui/StateBlock";
 import { cn } from "~/lib/utils";
 
-/**
- * The review queue. Confidence decides the order: whatever needs a
- * judgement comes first, and what is plainly fine (a new listing already tied
- * to a place) is pre-selected for one bulk accept. The reviewer's attention
- * goes where it is needed, without rubber-stamping the rest.
- */
-
 type Bucket = "attention" | "changed" | "ambiguous" | "venue" | "ready" | "quarantine";
 
-/** Which bucket a row is in. The order of BUCKETS below is the review order. */
 function bucketOf(r: StagedEventDto): Bucket {
   if (r.status === "needs-attention") return "quarantine";
   if (r.status === "changed") return "changed";
   if (r.placeId) return "ready";
   if (r.matchStatus === "ambiguous") return "ambiguous";
-  // Unmatched: geocoded (a new venue place on accept) or waiting for a pin.
   return r.lat !== null ? "venue" : "attention";
 }
 
 const BUCKETS: Bucket[] = ["quarantine", "attention", "ambiguous", "changed", "venue", "ready"];
 const rank = (r: StagedEventDto) => BUCKETS.indexOf(bucketOf(r));
-/** A row Accept can take as it is. */
 const acceptable = (r: StagedEventDto) => r.status !== "needs-attention" && (r.placeId !== null || r.lat !== null);
 
 export default function ReviewRoute() {
@@ -61,7 +51,6 @@ export default function ReviewRoute() {
   }, [rows]);
   const visible = filter === "all" ? rows : rows.filter((r) => bucketOf(r) === filter);
 
-  // Pre-select the high-confidence rows whenever a fresh queue arrives.
   const [seededFor, setSeededFor] = useState<StagedEventDto[] | undefined>(undefined);
   if (data && seededFor !== data) {
     setSeededFor(data);
@@ -169,8 +158,6 @@ export default function ReviewRoute() {
 
       {!isPending && !isError && rows.length > 0 && (
         <>
-          {/* The bulk toolbar sticks to the top of the scrolling pane, so it is
-              in reach however far down the queue the reviewer is. */}
           <div className="sticky top-0 z-10 -mx-2 mt-4 flex items-center gap-2 bg-bg/95 px-2 py-2 backdrop-blur-sm">
             <span className="text-ui text-fg-muted tnum">{t("admin.selected", { n: chosen.length })}</span>
             <Button
@@ -301,10 +288,6 @@ function Row({
   );
 }
 
-/**
- * The drawer slides in, so Leaflet first measures a container that is still
- * moving and centres wrong. Measure again once it has settled.
- */
 function Settle({ lat, lng }: { lat: number; lng: number }) {
   const map = useMap();
   useEffect(() => {
@@ -317,7 +300,6 @@ function Settle({ lat, lng }: { lat: number; lng: number }) {
   return null;
 }
 
-/** A click on the preview map drops the pending manual pin. */
 function PinDrop({ onPin }: { onPin: (lat: number, lng: number) => void }) {
   useMapEvents({ click: (e) => onPin(e.latlng.lat, e.latlng.lng) });
   return null;
@@ -339,7 +321,6 @@ function Drawer({
   const resolve = useResolvePlace();
   const [pin, setPin] = useState<{ lat: number; lng: number } | null>(null);
 
-  // A new row starts with no pending pin and no error from the last one.
   const [shownId, setShownId] = useState<string | null>(null);
   if ((row?.id ?? null) !== shownId) {
     setShownId(row?.id ?? null);
@@ -350,7 +331,6 @@ function Drawer({
   useEffect(() => reset(), [rowId, reset]);
   const error = resolve.isError ? resolve.error.message : null;
 
-  // Coordinates for the matched place and each candidate, for the preview.
   const placeIds = row
     ? [...new Set([row.placeId, ...row.candidates.map((c) => c.placeId)].filter(Boolean) as string[])]
     : [];
@@ -360,7 +340,6 @@ function Drawer({
   const known = places.flatMap((q) => (q.data ? [q.data] : []));
   const chosen = known.find((p) => p.id === row?.placeId) ?? null;
 
-  // With nothing to show yet, open on the source's city, so a pin can be dropped.
   const { data: sources } = useSources();
   const sourceCity = cityByName(sources?.find((s) => s.id === row?.sourceId)?.city ?? undefined);
   const center =

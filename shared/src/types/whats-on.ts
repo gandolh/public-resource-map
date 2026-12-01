@@ -15,7 +15,6 @@ export const whatsOnPlaceSchema = z.object({
   address: z.string().nullable(),
   city: z.string(),
   coordinates: coordinatesSchema,
-  /** `false` only in "my past events", for a place OSM dropped: no link. */
   listed: z.literal(false).optional(),
 });
 
@@ -36,7 +35,6 @@ export type WhatsOnItem = z.infer<typeof whatsOnItemSchema>;
 /** `/api/archive`: past events, newest first, by city and event category. */
 export const archiveQuerySchema = z.object({
   city: z.string().optional(),
-  /** Comma-separated `EventCategory` list. */
   category: z.string().optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(30),

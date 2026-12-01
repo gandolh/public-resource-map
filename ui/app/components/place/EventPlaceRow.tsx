@@ -6,21 +6,12 @@ import { isRunning } from "~/lib/dates";
 import { CategoryIcon, HuedIcon, eventCategoryKey, eventPlaceCategory } from "~/lib/categories";
 import { sourceName } from "~/components/place/EventList";
 
-/**
- * One event and the place it is at, linking to the place: the row of every
- * date-grouped list (what's on, the archive). Under a day heading the row
- * shows the time; under a month heading (the archive), the date.
- */
 function EventPlaceRow({ item, when = "time" }: { item: WhatsOnItem; when?: "time" | "date" }) {
   const { t, time, dayMonth, lang } = useI18n();
   const { event, place } = item;
   const running = when === "time" && isRunning(event.startDate, event.endDate);
   const source = sourceName(event, lang);
-  // A place OSM no longer has appears only in "my past events":
-  // the row names it and says so, and links nowhere.
   const unlisted = place.listed === false;
-  // "13 Nov" in Romanian, "Nov 13" in English: the number is the day, the other word the month.
-  // A running event sits under "Today", so its tile shows today's date; "until" says when it ends.
   const parts = dayMonth(running ? new Date().toISOString() : event.startDate)
     .replace(".", "")
     .split(" ");
@@ -55,11 +46,8 @@ function EventPlaceRow({ item, when = "time" }: { item: WhatsOnItem; when?: "tim
 
         {unlisted && <span className="block text-meta text-fg-faint">{t("place.unlisted")}</span>}
 
-        {/* Text, not a link: the whole row already links to the place,
-            whose panel links the original listing. */}
         <span className="flex items-center justify-between gap-2 text-meta text-fg-faint">
           <span>{source && `${t("event.source")} ${source}`}</span>
-          {/* Tickets to something already over are noise: not in the archive. */}
           {event.buyUrl && when === "time" && (
             <span className="inline-flex shrink-0 items-center gap-1 text-ui font-medium text-accent">
               {t("event.tickets")}
@@ -86,7 +74,6 @@ function EventPlaceRow({ item, when = "time" }: { item: WhatsOnItem; when?: "tim
   );
 }
 
-/** Day or month groups in one raised card, each under a strip with its count. */
 export function GroupedEventCard({
   groups,
   when = "time",

@@ -10,11 +10,6 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children?: ReactNode;
 }
 
-/**
- * One accent, one primary action per surface. Secondary carries a 1px border
- * rather than a fill, which is what keeps a row of actions from reading as
- * three equally-weighted choices.
- */
 const variants: Record<Variant, string> = {
   primary:
     "border border-accent bg-accent font-semibold text-fg-on-accent hover:border-accent-hover hover:bg-accent-hover active:bg-accent-hover",

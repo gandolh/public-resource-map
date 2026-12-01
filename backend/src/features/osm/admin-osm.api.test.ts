@@ -4,11 +4,6 @@ import type { OverpassFetcher, OverpassResponse } from "./sync.js";
 
 let t: TestApp;
 
-/**
- * A signed-in local user with exactly `role`, as a cookie header. The role is
- * prm's own (`auth_users.role`), so the `user` case below is a genuine
- * non-admin rather than an admin with a flag turned off.
- */
 async function loginAs(role: "user" | "admin"): Promise<string> {
   return (await t.signIn(role)).cookie;
 }

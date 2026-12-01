@@ -21,13 +21,6 @@ export const meta: MetaFunction = () => [{ title: "Setări cont — CivicMap" }]
 
 const MIN_PASSWORD = 8;
 
-/**
- * Account settings (since 2026-10-13): the username, the password, the Ward link,
- * what mail this account can get, and signing out. A user created by a Ward
- * sign-in sets a first local password here, so they can still get in while
- * Ward is down; linking and unlinking Ward happen here and only here, never by
- * matching names.
- */
 export default function SettingsRoute() {
   const { t } = useI18n();
   const session = useSession();
@@ -122,7 +115,6 @@ function ChangePassword() {
   );
 }
 
-/** A user created by a Ward sign-in has no local password until they set one here. */
 function FirstPassword({ wardEnabled }: { wardEnabled: boolean }) {
   const { t } = useI18n();
   const local = useSetLocalPassword();
@@ -184,7 +176,6 @@ function SignOut({ fromWard }: { fromWard: boolean }) {
         >
           {t("settings.signOut")}
         </Button>
-        {/* Only a session that began with Ward has a Ward session to end. */}
         {fromWard && (
           <Button variant="ghost" disabled={outOfWard.pending} onClick={() => void outOfWard.signOut()}>
             {t("settings.signOutWard")}

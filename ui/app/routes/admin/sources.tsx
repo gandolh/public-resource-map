@@ -18,12 +18,6 @@ import { Skeleton } from "~/components/ui/Skeleton";
 import { StateBlock } from "~/components/ui/StateBlock";
 import { cn } from "~/lib/utils";
 
-/**
- * Sources: what each reads with, how its last run went, and the
- * buttons that run it. A `suspect` run (nothing, or under half the last one)
- * is shown loudly, because that is how a publisher's redesign announces
- * itself: quietly, as fewer events.
- */
 export default function SourcesRoute() {
   const { t } = useI18n();
   const { data, isPending, isError, refetch } = useSources();
@@ -210,7 +204,6 @@ function SourceRow({ source, onSummary }: { source: EventSourceDto; onSummary: (
   );
 }
 
-/** Add a vetted feed: a row, not code. */
 function AddSource() {
   const { t } = useI18n();
   const create = useCreateSource();
@@ -283,7 +276,6 @@ function AddSource() {
   );
 }
 
-/** The OSM sync, per city: places, not events, and no review step. */
 function OsmSync() {
   const { t } = useI18n();
   const sync = useOsmSync();

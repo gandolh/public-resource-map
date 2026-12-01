@@ -18,18 +18,14 @@ export type SourceMechanism = z.infer<typeof sourceMechanismSchema>;
  * goes to the needs-attention quarantine, never to the clean diff.
  */
 export const rawEventSchema = z.object({
-  /** The source's stable id for the listing (an iCal UID). Optional: URL + start stands in. */
   externalId: z.string().min(1).optional(),
   title: z.string().trim().min(1),
-  /** ISO 8601 instant. */
   startDate: z.string().datetime({ offset: true }),
   endDate: z.string().datetime({ offset: true }).optional(),
-  /** The venue as the source names it ("Sala Mare, Casa de Cultură"). */
   venue: z.string().trim().min(1),
   address: z.string().trim().min(1).optional(),
   description: z.string().optional(),
   category: eventCategorySchema.optional(),
-  /** Only when the source itself provides one; we never manufacture a ticket link. */
   buyUrl: httpUrlSchema.optional(),
   sourceUrl: httpUrlSchema.optional(),
   price: z.number().nonnegative().optional(),
@@ -64,7 +60,6 @@ export interface EventSourceDto {
 
 export const createSourceSchema = z.object({
   name: z.string().trim().min(1),
-  /** `<adapter>:<slug>`, e.g. `ical:centrul-de-proiecte`; the part before ":" picks the adapter. */
   adapterKey: z.string().regex(/^[a-z0-9-]+(:[a-z0-9-]+)?$/),
   mechanism: sourceMechanismSchema,
   url: httpUrlSchema.optional(),

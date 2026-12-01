@@ -9,7 +9,6 @@ import type {
 
 const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 
-/** The API answers with `{ code, message }` on failure; surface the message. */
 export class ApiRequestError extends Error {
   readonly status: number;
 
@@ -52,12 +51,9 @@ export interface PlacesQueryInput {
   pageSize?: number;
 }
 
-/** The server's maximum page size (`placesQuerySchema`). */
 const PLACES_PAGE_SIZE = 1000;
-/** 10,000 places: far past any POC city. Past it, say so rather than hide it. */
 const MAX_PLACE_PAGES = 10;
 
-/** One page of places. The map wants them all: see `fetchAllPlaces`. */
 export function fetchPlaces(input: PlacesQueryInput, signal?: AbortSignal): Promise<PaginatedResponse<Place>> {
   return request(
     `/api/places${query({
@@ -71,16 +67,6 @@ export function fetchPlaces(input: PlacesQueryInput, signal?: AbortSignal): Prom
   );
 }
 
-/**
- * The whole city. Clustering and search happen client-side over this set, so
- * panning and zooming never refetch, which is what makes the map feel
- * immediate rather than chattering at the network on every gesture.
- *
- * Page 1 says how many there are; the rest are fetched in parallel. One page
- * used to be taken as the whole city, so a real București sync (3,171 named
- * places) lost two thirds of its pins silently, to the map and to search
- * (whole-city loading).
- */
 export async function fetchAllPlaces(input: PlacesQueryInput, signal?: AbortSignal): Promise<PaginatedResponse<Place>> {
   const first = await fetchPlaces({ ...input, page: 1, pageSize: PLACES_PAGE_SIZE }, signal);
   const pages = Math.ceil(first.total / PLACES_PAGE_SIZE);
@@ -139,16 +125,9 @@ export function fetchWhatsOn(input: WhatsOnQueryInput, signal?: AbortSignal): Pr
   );
 }
 
-/** The what's-on page size cap (`whatsOnQuerySchema`). */
 const WHATS_ON_PAGE_SIZE = 100;
-/** Past this many pages, the area-filtered list says it stopped short. */
 const MAX_WHATS_ON_PAGES = 10;
 
-/**
- * Every page of what's-on, for a drawn area: the area filters on
- * the client, so filtering only the first page would undercount and miss
- * later events inside the shape.
- */
 export async function fetchAllWhatsOn(
   input: WhatsOnQueryInput,
   signal?: AbortSignal,
@@ -179,12 +158,10 @@ export async function fetchAllWhatsOn(
 
 export interface ArchiveQueryInput {
   city?: string;
-  /** EventCategory values. */
   categories?: string[];
   page?: number;
 }
 
-/** Past events, newest first. Public. */
 export function fetchArchive(input: ArchiveQueryInput, signal?: AbortSignal): Promise<PaginatedResponse<WhatsOnItem>> {
   return request(
     `/api/archive${query({

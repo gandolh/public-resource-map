@@ -94,16 +94,9 @@ export const placesQuerySchema = z.object({
   lat: z.coerce.number().min(-90).max(90).optional(),
   lng: z.coerce.number().min(-180).max(180).optional(),
   radiusKm: z.coerce.number().min(0.1).max(100).default(5),
-  /** Comma-separated `PlaceCategory` list; empty/absent means "all". */
   category: z.string().optional(),
-  /**
-   * `today`/`weekend` restrict the result to places holding at least one event
-   * in that window (a hard filter, per the locked UI decision). `all` returns
-   * every place, each carrying its upcoming-event count.
-   */
   lens: eventLensSchema.default("all"),
   page: z.coerce.number().int().min(1).default(1),
-  // The map loads a whole city at once so clustering is computed client-side.
   pageSize: z.coerce.number().int().min(1).max(1000).default(50),
 });
 
@@ -127,7 +120,6 @@ export type PlaceEventsQuery = z.infer<typeof placeEventsQuerySchema>;
  */
 export const whatsOnQuerySchema = z.object({
   city: z.string().optional(),
-  /** Comma-separated `PlaceCategory` list — the map's chips, not a second taxonomy. */
   category: z.string().optional(),
   lens: eventLensSchema.default("all"),
   page: z.coerce.number().int().min(1).default(1),

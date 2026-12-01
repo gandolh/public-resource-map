@@ -10,11 +10,6 @@ import {
   type StagedEventDto,
 } from "@public-resource-map/shared";
 
-/*
- * The admin ingest routes' replies. Only the server uses these schemas, so they live here; each
- * is typed against the DTO the admin pages read from `shared/`, so the two can't drift.
- */
-
 export const sourceSchema: z.ZodType<EventSourceDto> = z.object({
   id: z.string(),
   name: z.string(),
@@ -45,14 +40,12 @@ export const refreshSummarySchema: z.ZodType<RefreshSummary> = z.object({
   error: z.string().optional(),
 });
 
-/** One source of a refresh-all: its summary, or the refusal that stopped it. */
 export const refreshAllSchema = z.object({
   data: z.array(
     z.union([refreshSummarySchema, z.object({ sourceId: z.string(), status: z.literal("error"), error: z.string() })]),
   ),
 });
 
-/** Keys in the order the pipeline builds them, so the reply's bytes stay as they were. */
 export const stagedEventSchema: z.ZodType<StagedEventDto> = z.object({
   id: z.string(),
   sourceId: z.string(),
@@ -87,5 +80,4 @@ export const acceptResultSchema: z.ZodType<AcceptResultDto> = z.object({
 
 export const rejectResultSchema = z.object({ rejected: z.number() });
 
-/** `PATCH /api/admin/sources/:id`: switch a source on or off. */
 export const patchSourceSchema = z.object({ enabled: z.boolean({ error: "must be a boolean" }) });

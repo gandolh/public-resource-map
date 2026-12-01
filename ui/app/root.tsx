@@ -41,17 +41,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        {/* One colour, rewritten by the boot script and by the theme provider, so the browser bar follows the switch. */}
         <meta name="theme-color" content={THEME_COLORS.light} />
-        {/* Sets data-theme before the first paint, so a returning dark visitor never sees a light flash. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <Meta />
         <Links />
       </head>
       <body>
-        {/* The direction contract has to survive the production build, and a
-            JSX comment does not reach the DOM at all — so it ships as real
-            markup inside a hidden wrapper, greppable by its seed key. */}
         <div
           hidden
           aria-hidden="true"

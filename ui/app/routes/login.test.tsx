@@ -4,10 +4,6 @@ import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-/**
- * A refused Ward sign-in lands on the login page as `?ward_error=…&ward_return_to=…` with no `next`.
- * The library reads the address once, when its client is created, so it is set before the imports.
- */
 vi.hoisted(() => {
   window.history.replaceState(null, "", "/login?ward_error=access_denied&ward_return_to=/place/abc");
 });

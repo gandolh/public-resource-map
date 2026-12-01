@@ -4,8 +4,6 @@ import { event, favoriteEvent, notification, place } from "../../db/schema.js";
 import { runReminderSweep } from "./reminder-sweep.js";
 import { SOURCES } from "@public-resource-map/shared";
 
-/** The day-before reminder, in Bucharest time, exactly once. */
-
 let t: TestApp;
 let placeId: string;
 
@@ -33,7 +31,6 @@ function favouriteAt(startDate: string, subject = "s1", status = "live") {
 const reminders = () => t.db.select().from(notification).all();
 
 describe("runReminderSweep(now)", () => {
-  // 1 August 2026, 09:00 in Bucharest (EEST, UTC+3).
   const now = new Date("2026-08-01T06:00:00.000Z");
 
   it("reminds about a favourited event starting the next Bucharest day, once", () => {
@@ -45,11 +42,8 @@ describe("runReminderSweep(now)", () => {
   });
 
   it("uses Bucharest's calendar day, not UTC's", () => {
-    // 2 Aug 00:30 in Bucharest is still 1 Aug in UTC: tomorrow here.
     favouriteAt("2026-08-01T21:30:00.000Z");
-    // 3 Aug 00:30 in Bucharest is 2 Aug in UTC: the day after tomorrow here.
     favouriteAt("2026-08-02T21:30:00.000Z");
-    // Today, later: not tomorrow.
     favouriteAt("2026-08-01T15:00:00.000Z");
     expect(runReminderSweep(now, t.db, SOURCES)).toBe(1);
     expect(reminders()[0].eventId).toBeTruthy();

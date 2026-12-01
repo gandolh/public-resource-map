@@ -4,8 +4,6 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Dialog } from "./Dialog";
 
-/** What the wrapper decides: where focus lands on open, and when Escape counts. Base UI's own behaviour isn't tested here. */
-
 let root: Root | null = null;
 let host: HTMLElement | null = null;
 
@@ -27,7 +25,6 @@ async function show(node: ReactNode) {
   await act(async () => {
     root?.render(node);
   });
-  // Base UI moves focus after the popup has mounted.
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 60));
   });

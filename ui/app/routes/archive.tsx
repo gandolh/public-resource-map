@@ -22,7 +22,6 @@ export const meta: MetaFunction = () => [
 
 type Tab = "mine" | "city";
 
-/** Month groups, newest first: an archive is read by "when", in larger steps than a week. */
 function byMonth(items: WhatsOnItem[], lang: string) {
   const label = new Intl.DateTimeFormat(lang, { month: "long", year: "numeric", timeZone: APP_TZ });
   const key = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", timeZone: APP_TZ });
@@ -40,12 +39,6 @@ function byMonth(items: WhatsOnItem[], lang: string) {
   return [...groups.entries()].map(([k, g]) => ({ key: k, ...g }));
 }
 
-/**
- * The archive: what happened, and where. Past events are kept, not
- * deleted, so each row still opens its place. "My past events" is the events
- * you saved and those at places you follow; the citywide tab follows the city
- * picker. Signed out, only the citywide tab has content.
- */
 export default function ArchiveRoute() {
   const { t, tn, lang } = useI18n();
   const city = useAppStore((s) => s.city);
@@ -80,7 +73,6 @@ export default function ArchiveRoute() {
             <Tab value="city">{t("archive.city", { city: city.name })}</Tab>
           </TabsList>
 
-          {/* One panel for both tabs: the list below follows the chosen one. */}
           <TabPanel value={tab}>
             {!needsSignIn && (
               <div className="-mx-4 mt-4 [scrollbar-width:none] overflow-x-auto scroll-fade-x px-4 [&::-webkit-scrollbar]:hidden">

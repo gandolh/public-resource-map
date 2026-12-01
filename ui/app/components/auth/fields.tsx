@@ -5,11 +5,6 @@ import { authErrorKey } from "~/lib/authApi";
 import { useI18n } from "~/lib/i18n";
 import { cn } from "~/lib/utils";
 
-/**
- * The pieces prm's login, register and settings pages share. prm's look, not
- * Ward's: the same field and notice shapes as the admin forms.
- */
-
 export const inputClass =
   "h-10 w-full rounded-lg border border-outline bg-surface px-3 text-body text-fg transition-colors placeholder:text-fg-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
@@ -23,7 +18,6 @@ export function Field({ label, hint, ...input }: { label: string; hint?: string 
   );
 }
 
-/** A line of feedback: a problem (`role="alert"`) or a done thing (`role="status"`). */
 export function Notice({ tone = "danger", children }: { tone?: "danger" | "ok" | "neutral"; children: ReactNode }) {
   const Icon = tone === "ok" ? CheckCircle2 : AlertCircle;
   return (
@@ -42,7 +36,6 @@ export function Notice({ tone = "danger", children }: { tone?: "danger" | "ok" |
   );
 }
 
-/** The message for a library error code, in prm's words. */
 export function AuthErrorNotice({ error }: { error: AuthError | null | undefined }) {
   const { t } = useI18n();
   const key = authErrorKey(error);
@@ -50,7 +43,6 @@ export function AuthErrorNotice({ error }: { error: AuthError | null | undefined
   return <Notice>{t(key, { seconds: error?.retryAfterSeconds ?? 60 })}</Notice>;
 }
 
-/** The narrow column the login and register pages sit in. */
 export function AuthPage({ title, lead, children }: { title: string; lead?: string; children: ReactNode }) {
   return (
     <div className="h-full overflow-y-auto pb-20 md:pb-8">

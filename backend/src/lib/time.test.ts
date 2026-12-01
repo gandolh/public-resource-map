@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lensWindow, zonedParts, zonedTimeToInstant } from "./time.js";
 
-// "Today" and "this weekend" are Bucharest concepts, not UTC ones. These tests
-// pin the conversion at both DST offsets, because getting it wrong shifts every
-// event grouping in the UI by up to three hours.
 describe("Europe/Bucharest time", () => {
   it("reads the local wall clock in summer (EEST, UTC+3)", () => {
     const p = zonedParts(new Date("2026-09-04T09:00:00.000Z"));
@@ -28,14 +25,12 @@ describe("Europe/Bucharest time", () => {
   });
 
   it("'weekend' on a weekday reaches forward to Sat 00:00 → Sun 23:59 local", () => {
-    // 2026-09-04 is a Friday.
     const w = lensWindow("weekend", new Date("2026-09-04T09:00:00.000Z"));
-    expect(w.from).toBe("2026-09-04T21:00:00.000Z"); // Sat 00:00 in Bucharest
-    expect(w.to).toBe("2026-09-06T20:59:59.000Z"); // Sun 23:59:59 in Bucharest
+    expect(w.from).toBe("2026-09-04T21:00:00.000Z");
+    expect(w.to).toBe("2026-09-06T20:59:59.000Z");
   });
 
   it("'weekend' during the weekend starts now, never in the past", () => {
-    // Sunday 2026-09-06, local noon — the weekend is in progress.
     const now = new Date("2026-09-06T09:00:00.000Z");
     const w = lensWindow("weekend", now);
     expect(w.from).toBe(now.toISOString());

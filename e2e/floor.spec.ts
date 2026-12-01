@@ -1,10 +1,6 @@
 import type { Page } from "@playwright/test";
 import { test, expect, signIn, SEED } from "./fixtures";
 
-/**
- * The floor every screen keeps: a visible focus ring on each tab stop, no running animation when
- * the visitor asks for reduced motion, and no sideways overflow at 390px.
- */
 const PUBLIC = [
   { name: "map", path: "" },
   { name: "place", path: `places/${SEED.places.buArtMuseum}?city=bucuresti` },
@@ -36,7 +32,6 @@ for (const screen of [...PUBLIC, ...SIGNED_IN]) {
       const ring = await page.evaluate(() => {
         let el: Element | null = document.activeElement;
         if (!el || el === document.body) return "none-focused";
-        // A control that draws no ring of its own may sit in a wrapper that does (the search field).
         for (; el; el = el.parentElement) {
           const style = getComputedStyle(el);
           if (style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2) return "ring";

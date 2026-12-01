@@ -14,19 +14,18 @@ export const osmSyncRequestSchema = z.object({
 export type OsmSyncRequest = z.infer<typeof osmSyncRequestSchema>;
 
 export const osmSyncResultSchema = z.object({
-  city: z.string(), // resolved display name
-  fetched: z.number(), // total OSM elements returned by Overpass
-  upserted: z.number(), // inserted + updated
+  city: z.string(),
+  fetched: z.number(),
+  upserted: z.number(),
   inserted: z.number(),
   updated: z.number(),
-  skippedUnnamed: z.number(), // features with no `name` tag (dropped as noise)
-  skippedNoGeometry: z.number(), // features Overpass returned without a point/center
-  skippedProtected: z.number(), // matching osm rows left untouched (manual pin)
-  // Places OSM no longer has leave the map softly (`retired_at`).
-  retired: z.number(), // listed osm places missing from this answer, now hidden
-  unretired: z.number(), // retired places this answer contained again, listed again
-  retirementHeld: z.number(), // > 0: the answer would have retired more than 10%, so nothing was
-  eventsToReview: z.number(), // upcoming events at newly retired places, back in admin review
+  skippedUnnamed: z.number(),
+  skippedNoGeometry: z.number(),
+  skippedProtected: z.number(),
+  retired: z.number(),
+  unretired: z.number(),
+  retirementHeld: z.number(),
+  eventsToReview: z.number(),
 });
 
 export type OsmSyncResult = z.infer<typeof osmSyncResultSchema>;

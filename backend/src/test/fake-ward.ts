@@ -2,24 +2,13 @@ import { generateKeyPairSync } from "node:crypto";
 import { createWardClient, type WardClient } from "../../vendor/ward/ward-auth.js";
 import { TEST_ORIGIN } from "./harness.js";
 
-/**
- * A stand-in Ward behind an injected `fetch`, for tests that need "Sign in
- * with Ward" turned on. The client is the library's **real** one, with a
- * real Ed25519 client key; only the network is fake. It serves discovery,
- * `/session-status` and `/notify`, which is what prm's own code reaches: the
- * code exchange is the library's to test, against a real Ward.
- */
-
 export const WARD_ISSUER = "https://ward.test/ward-api/oidc";
 export const REDIRECT_URI = `${TEST_ORIGIN}/prm-api/auth/ward/callback`;
 
 export interface FakeWard {
   client: WardClient;
-  /** Every `/notify` body Ward accepted, in order (`client_assertion` left out). */
   mails: { subject: string; mailSubject: string; text: string }[];
-  /** `/session-status` answers active for these Ward session ids only. */
   liveSessions: Set<string>;
-  /** Make every request fail the way a stopped Ward does. */
   stop(): void;
 }
 

@@ -15,21 +15,11 @@ import { lensWindow } from "../../lib/time.js";
 import { liveInWindow, rowToEvent } from "../events/index.js";
 import { eventCredits, eventPublished, placePublished, publicationOf } from "../sources/index.js";
 
-/** What this feature takes from the app's context. */
 export interface Options {
   db: DB;
   sources: SourceRegistry;
 }
 
-/**
- * `GET /api/whats-on` — the citywide, date-first lens on exactly the data the
- * map shows. It takes the same filters as the map (city, category chips, the
- * timing lens) so the two surfaces can never disagree, and every row carries
- * the place it happens at so the list can link back to a pin.
- *
- * This replaces the old event-centric `/events` grid as a *user* surface; the
- * `/events` route stays as a plain CRUD/proximity endpoint.
- */
 export const whatsOnRoutes: FastifyPluginAsyncZod<Options> = async (app, { db, sources }) => {
   const schema = {
     querystring: whatsOnQuerySchema,

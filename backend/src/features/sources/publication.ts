@@ -3,30 +3,13 @@ import { publisherForUrl, type SourceEntry, type SourceId, type SourceRegistry }
 import type { DB } from "../../db/index.js";
 import { event, eventSource, place, stagedEvent } from "../../db/schema.js";
 
-/**
- * What the public may see, by source. The source registry (`shared/src/sources.ts`) is code; the
- * rows are not tagged with it. A row's source is derived from what is stored:
- *
- * - an OSM place is OpenStreetMap's;
- * - an event is its source row's (`staged_event.event_id` → `event_source`), and a source row is
- *   the registry publisher whose host its feed URL is on;
- * - an event venue is the publishers' whose published events created or use it.
- *
- * A `forbidden` source's rows are held back on every public read, never deleted, so flipping the
- * source back in the registry brings them back. An event or venue with no source row (seeded, or
- * made by hand) has no credit and is never held back.
- */
 export interface Publication {
   registry: SourceRegistry;
-  /** `event_source.id` → the registry source, or null for a row whose feed is in no registry entry. */
   sourceOfRow: Map<string, (SourceEntry & { id: SourceId }) | null>;
-  /** The `event_source` rows whose registry source is `forbidden`. */
   forbiddenRows: string[];
-  /** True when OpenStreetMap itself is `forbidden`: then every OSM place is held back. */
   osmForbidden: boolean;
 }
 
-/** Reads the source rows (a short table) and ties each to the registry. One per request. */
 export function publicationOf(db: DB, registry: SourceRegistry): Publication {
   const rows = db.select({ id: eventSource.id, url: eventSource.url }).from(eventSource).all();
   const sourceOfRow = new Map(rows.map((r) => [r.id, publisherForUrl(r.url, registry) ?? null]));
@@ -38,7 +21,6 @@ export function publicationOf(db: DB, registry: SourceRegistry): Publication {
   };
 }
 
-/** The events published from a forbidden source row: a subquery, so no id list is ever bound. */
 function heldBackEventIds(db: DB, p: Publication) {
   return db
     .select({ id: stagedEvent.eventId })
@@ -46,21 +28,11 @@ function heldBackEventIds(db: DB, p: Publication) {
     .where(and(inArray(stagedEvent.sourceId, p.forbiddenRows), isNotNull(stagedEvent.eventId)));
 }
 
-/**
- * The condition that keeps an `event` row public, or undefined when nothing is held back (then
- * every query is exactly what it was before the registry). Built with the query builder: a raw
- * `sql` template would render its columns unqualified inside a subquery.
- */
 export function eventPublished(db: DB, p: Publication): SQL | undefined {
   if (p.forbiddenRows.length === 0) return undefined;
   return notInArray(event.id, heldBackEventIds(db, p));
 }
 
-/**
- * The condition that keeps a `place` row public, or undefined when nothing is held back. An OSM
- * place goes only if OpenStreetMap does. An event venue goes when every published event that
- * points at it came from a forbidden source: it was made from that source's data.
- */
 export function placePublished(db: DB, p: Publication): SQL | undefined {
   const conditions: SQL[] = [];
   if (p.osmForbidden) conditions.push(sql`${place.source} <> 'osm'`);
@@ -77,7 +49,6 @@ export function placePublished(db: DB, p: Publication): SQL | undefined {
   return conditions.length ? and(...conditions) : undefined;
 }
 
-/** Each event's credit: its source row's registry source, or null. */
 export function eventCredits(db: DB, p: Publication, eventIds: string[]): Map<string, SourceId | null> {
   const credits = new Map<string, SourceId | null>(eventIds.map((id) => [id, null]));
   if (eventIds.length === 0) return credits;
@@ -93,10 +64,6 @@ export function eventCredits(db: DB, p: Publication, eventIds: string[]): Map<st
   return credits;
 }
 
-/**
- * Each place's credits, registry order: OpenStreetMap for an OSM place; for an event venue, the
- * publishers (never a forbidden one) whose published events point at it.
- */
 export function placeCredits(
   db: DB,
   p: Publication,
@@ -121,7 +88,6 @@ export function placeCredits(
   return new Map(places.map((r) => [r.id, r.source === "osm" ? osm : order(found.get(r.id) ?? new Set<SourceId>())]));
 }
 
-/** True when the event with this id is held back. For single-row writes (favouriting an event). */
 export function isEventHeldBack(db: DB, p: Publication, eventId: string): boolean {
   if (p.forbiddenRows.length === 0) return false;
   const row = db

@@ -1,7 +1,5 @@
 import { test, expect, seededPlace, SEED } from "./fixtures";
 
-/** The public interactions: recovery, the lens banner, selection, the phone's attribution. */
-
 test("zero results offers each filter back as its own chip", async ({ page }) => {
   await page.goto("");
   await page.getByPlaceholder("Search for a place").first().fill("zzzz-nothing");
@@ -13,7 +11,6 @@ test("zero results offers each filter back as its own chip", async ({ page }) =>
   await expect(searchChip).toBeVisible();
   await expect(lensChip).toBeVisible();
 
-  // Removing one filter keeps the other.
   await searchChip.click();
   await expect(page.getByRole("radio", { name: "Today" })).toHaveAttribute("aria-checked", "true");
 });

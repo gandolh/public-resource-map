@@ -12,17 +12,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const TM = "Timișoara";
 
-/**
- * PLACES ARE REAL. `fixtures/osm-places.json` is a frozen OSM sync of both
- * cities: the same Overpass query and normalisation as the admin "Sync from
- * OSM" button, captured once so seeding is offline and repeatable. Refresh it
- * with `npm run db:capture-osm -w backend` (see capture-osm.ts).
- *
- * EVENTS ARE SYNTHETIC. They are invented to exercise the UI, dated from
- * today, and attached to real places. Nothing here came from a publisher, and
- * none of it should ever be shown to a real user as fact. Real events come
- * through ingestion from sources the owner has vetted.
- */
 export const fixture = JSON.parse(fs.readFileSync(path.resolve(__dirname, "fixtures/osm-places.json"), "utf8")) as {
   capturedAt: string;
   places: OsmPlaceInput[];
@@ -34,11 +23,6 @@ const osmPlaces = fixture.places.map((p) => ({
   source: "osm" as const,
 }));
 
-/**
- * Event venues: real places events happen at that OSM's place set does not
- * hold, the way ingestion creates one when an event names a venue the map has
- * never seen (source `event-venue`). A square is the usual case.
- */
 const venues = [
   {
     id: SEED.places.tmPiataVictoriei,
@@ -52,7 +36,6 @@ const venues = [
   },
 ];
 
-/** A seeded OSM place by its element, failing loudly if a refresh dropped it. */
 function osm(element: string): string {
   const [osmType, osmId] = element.split("/");
   const id = seedId(osmKey(osmType, osmId));
@@ -63,29 +46,22 @@ function osm(element: string): string {
 }
 
 const PLACE = {
-  tmArtMuseum: osm("node/2634652196"), // Muzeul de Artă
-  tmTheatre: osm("way/194401985"), // Teatrul Național Timișoara
-  tmStudentCulture: osm("way/463593723"), // Casa de Cultură a Studenților
-  tmCountyLibrary: osm("way/24564874"), // Biblioteca Județeană Timiș
-  tmRozelor: osm("relation/1250434"), // Parcul Rozelor
-  tmCityHall: osm("way/194845432"), // Primăria Municipiului Timișoara
-  buArtMuseum: osm("node/2634652837"), // Muzeul Național de Artă al României
-  buAteneu: osm("way/16291602"), // Ateneul Român
-  buVillageMuseum: osm("way/29701978"), // Muzeul Național al Satului Dimitrie Gusti
-  buCismigiu: osm("way/16291869"), // Parcul Cișmigiu
+  tmArtMuseum: osm("node/2634652196"),
+  tmTheatre: osm("way/194401985"),
+  tmStudentCulture: osm("way/463593723"),
+  tmCountyLibrary: osm("way/24564874"),
+  tmRozelor: osm("relation/1250434"),
+  tmCityHall: osm("way/194845432"),
+  buArtMuseum: osm("node/2634652837"),
+  buAteneu: osm("way/16291602"),
+  buVillageMuseum: osm("way/29701978"),
+  buCismigiu: osm("way/16291869"),
 };
 
-/**
- * SYNTHETIC events, dated from `now`. Deliberately sparse and lumpy — most
- * places have nothing on, which is what the real data will look like. If every
- * pin had events the UI would be tested against a fiction.
- */
 function seedEvents(now: Date) {
   const today = zonedParts(now);
-  /** A Bucharest wall-clock time N days from today, as the UTC instant we store. */
   const at = (dayOffset: number, hour: number, minute = 0) =>
     zonedTimeToInstant(today.year, today.month, today.day + dayOffset, hour, minute).toISOString();
-  /** Days until the coming Saturday (0 if today is Saturday). */
   const SAT = (6 - today.weekday + 7) % 7;
   const SUN = SAT + 1;
 
@@ -219,9 +195,6 @@ function seedEvents(now: Date) {
       buyUrl: null,
       sourcePlatform: "Primăria Municipiului București",
     },
-    // A run, not a moment: opened two weeks ago, closes in about forty days.
-    // Every other seed event is a point event (null end), which is how the
-    // "vanishes the minute it starts" bug hid until the in-progress events fix.
     {
       placeId: PLACE.buArtMuseum,
       title: "Brâncuși și contemporanii săi — expoziție temporară",
@@ -236,19 +209,10 @@ function seedEvents(now: Date) {
   ];
 }
 
-/** Rows per insert: SQLite caps bound parameters per statement. */
 const CHUNK = 500;
 
-/**
- * Reset, then load: every run ends in the same state with the same ids. The
- * reset clears what seeding writes and what hangs off it (favourites,
- * notifications, staged rows matched to places); event sources and the
- * geocode cache are configuration and are left alone.
- */
 export interface SeedOptions {
-  /** Events are dated from this instant. */
   now?: Date;
-  /** The local user id to seed as the demo user (see below). */
   demoSubject?: string;
 }
 
@@ -260,7 +224,7 @@ export interface SeedResult {
 
 export function seedDatabase(db: DB, { now = new Date(), demoSubject }: SeedOptions = {}): SeedResult {
   const events = seedEvents(now).map((e) => ({
-    id: seedId(`event:${e.title}`), // titles are unique in this list
+    id: seedId(`event:${e.title}`),
     status: "live" as const,
     endDate: null,
     imageUrl: null,
@@ -289,12 +253,6 @@ export function seedDatabase(db: DB, { now = new Date(), demoSubject }: SeedOpti
     tx.insert(event).values(events).run();
   });
 
-  /*
-   * A demo account, when asked for: the local user `seed.ts` creates from
-   * SEED_DEMO_USERNAME, by id (`demoSubject`). They follow two places and save one event, and
-   * the bell holds one new-events item, so the retention loop shows from a
-   * fresh seed.
-   */
   const demo = demoSubject?.trim();
   if (demo) {
     db.insert(favoritePlace)
@@ -313,11 +271,5 @@ export function seedDatabase(db: DB, { now = new Date(), demoSubject }: SeedOpti
     );
   }
 
-  /*
-   * No admin is seeded. prm holds no accounts and no roles — `prm:admin` is a
-   * Ward grant, issued by hand from Ward's console. Seeding one here would
-   * mean a redeploy could silently re-grant admin, which is exactly what
-   * moving authority to Ward was for.
-   */
   return { places: osmPlaces.length + venues.length, events: events.length, demo: Boolean(demo) };
 }

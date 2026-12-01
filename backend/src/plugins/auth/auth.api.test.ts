@@ -3,18 +3,11 @@ import { buildTestApp, TEST_ORIGIN, type TestApp } from "../../test/harness.js";
 import { createFakeWard, WARD_ISSUER, type FakeWard } from "../../test/fake-ward.js";
 import { place } from "../../db/schema.js";
 
-/**
- * Since 2026-10-13, prm's own accounts through the shared library.
- * Local sign-in and registration, the guard over a mostly public app, and
- * "Sign in with Ward" wired to a Ward client.
- */
-
 let t: TestApp;
 afterEach(async () => {
   await t.close();
 });
 
-/** A browser `POST` from prm's own pages: the plugin refuses other origins. */
 const post = (url: string, payload?: object, cookie?: string) =>
   t.app.inject({
     method: "POST",
@@ -23,7 +16,6 @@ const post = (url: string, payload?: object, cookie?: string) =>
     headers: { origin: TEST_ORIGIN, ...(cookie ? { cookie } : {}) },
   });
 
-/** `prm_session=<token>` from a response's `Set-Cookie`. */
 function sessionCookie(res: { headers: Record<string, unknown> }): string {
   const header = [res.headers["set-cookie"]].flat().find((c) => String(c).startsWith("prm_session="));
   expect(header, "a prm_session cookie").toBeDefined();
@@ -70,7 +62,6 @@ describe("local registration", () => {
 
     const cookie = sessionCookie(res);
     expect((await get("/api/favorites", cookie)).statusCode).toBe(200);
-    // A registered user is not an admin.
     expect((await get("/api/admin/sources", cookie)).statusCode).toBe(403);
   });
 
@@ -125,7 +116,6 @@ describe("changing the username", () => {
     const res = await post("/auth/username", { username: "daniel" }, cookie);
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({ user: { id, username: "daniel" } });
-    // The same session still works: a rename is not a credential change, and the favourite is still theirs.
     const kept = await get("/api/favorites", cookie);
     expect(kept.statusCode).toBe(200);
     expect(kept.json()).toEqual({ places: [museum], events: [] });
@@ -209,7 +199,6 @@ describe("Sign in with Ward", () => {
     t = await buildTestApp({ ward: ward.client });
   }
 
-  /** A user linked to `subject`, signed in through Ward under `wardSid`. */
   async function wardSession(subject: string, wardSid: string): Promise<string> {
     const user = await t.identities.createLinkedUser({ subject, username: subject, role: "user" });
     const { token } = await t.accounts.startSession(user.id, { origin: "ward", wardSid });
@@ -230,7 +219,6 @@ describe("Sign in with Ward", () => {
     expect(url.searchParams.get("client_id")).toBe("prm");
     expect(url.searchParams.get("redirect_uri")).toBe(`${TEST_ORIGIN}/prm-api/auth/ward/callback`);
     expect(url.searchParams.get("code_challenge_method")).toBe("S256");
-    // The round trip's secrets ride a cookie scoped to the callback alone.
     const flow = [res.headers["set-cookie"]]
       .flat()
       .map(String)
@@ -275,7 +263,6 @@ describe("Sign in with Ward", () => {
 
   const PASSWORD = "a long enough password";
 
-  /** A signed-in local user with a password, as the settings page has them. */
   async function passwordUser(username: string): Promise<{ id: string; cookie: string }> {
     const user = await t.accounts.createUser({ username, password: PASSWORD, role: "user" });
     const { token } = await t.accounts.startSession(user.id);
@@ -295,7 +282,6 @@ describe("Sign in with Ward", () => {
     const { id, cookie } = await passwordUser("ana");
     await t.identities.link(id, "ward-ana");
 
-    // A linked user's link call answers `already_linked` before it reads a body, so unlink is the one checked.
     const none = await post("/auth/ward/unlink", {}, cookie);
     expect(none.statusCode).toBe(400);
     expect(none.json()).toEqual({ error: "invalid_request" });

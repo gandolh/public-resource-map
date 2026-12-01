@@ -2,14 +2,8 @@ import { useEffect } from "react";
 import { useMap } from "react-leaflet";
 import type { MapCamera } from "~/lib/mapUrl";
 
-/** A move that starts this soon after the user touched the map is theirs. */
 const GESTURE_MS = 1000;
 
-/**
- * Reports the camera after a move the user made (a drag, the wheel, the keyboard, a zoom button,
- * a pin), never after one the app made by itself (centring on a new city): the URL carries the
- * camera only once the user moved the map.
- */
 export function CameraTracker({ onMove }: { onMove: (camera: MapCamera) => void }) {
   const map = useMap();
   useEffect(() => {

@@ -8,7 +8,6 @@ import type { DB } from "../../db/index.js";
 import { errorBodySchema } from "../../lib/api-error.js";
 import { eventPublished, publicationOf } from "../sources/index.js";
 
-/** `GET /api/notifications`: the newest 50 items, and how many are unread. */
 const inboxSchema: z.ZodType<InboxDto> = z.object({
   unread: z.number(),
   data: z.array(
@@ -23,11 +22,6 @@ const inboxSchema: z.ZodType<InboxDto> = z.object({
   ),
 });
 
-/**
- * The inbox: per person, keyed on the local user id (the `subject` column), and signed-in only:
- * none of it is on the public allowlist in `plugins/auth/index.ts`.
- */
-/** What this feature takes from the app's context. */
 export interface Options {
   db: DB;
   sources: SourceRegistry;
@@ -55,7 +49,6 @@ export const notificationRoutes: FastifyPluginAsyncZod<Options> = async (app, { 
       .limit(50)
       .all();
 
-    // A reminder names its event; a new-event item names its batch's events.
     const links = rows.length
       ? db
           .select({ notificationId: notificationEvent.notificationId, eventId: notificationEvent.eventId })
@@ -75,7 +68,6 @@ export const notificationRoutes: FastifyPluginAsyncZod<Options> = async (app, { 
       ? db
           .select({ id: event.id, title: event.title, startDate: event.startDate })
           .from(event)
-          // An event the source registry holds back drops out of its item; the item stays.
           .where(and(inArray(event.id, eventIds), eventPublished(db, publicationOf(db, sources))))
           .all()
       : [];
@@ -86,7 +78,6 @@ export const notificationRoutes: FastifyPluginAsyncZod<Options> = async (app, { 
       kind: r.kind as NotificationDto["kind"],
       createdAt: r.createdAt,
       readAt: r.readAt,
-      // A followed place OSM dropped is named, not linked.
       place:
         r.placeId && r.placeName !== null
           ? { id: r.placeId, name: r.placeName, listed: r.placeRetiredAt === null }

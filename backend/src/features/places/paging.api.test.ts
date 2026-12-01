@@ -5,9 +5,6 @@ import { place } from "../../db/schema.js";
 
 const COUNT = 1050;
 
-// The map took one 1000-row page as the whole city, and the list
-// query had no ORDER BY, so which rows came back (and whether two pages
-// overlapped) was up to SQLite's scan order.
 describe("places paging", () => {
   let t: TestApp;
 
@@ -22,7 +19,6 @@ describe("places paging", () => {
       lat: 47.15 + i / 100_000,
       lng: 27.58,
     }));
-    // Chunked: SQLite caps bound parameters per statement.
     for (let i = 0; i < rows.length; i += 200) {
       await t.db.insert(place).values(rows.slice(i, i + 200));
     }
@@ -55,9 +51,6 @@ describe("places paging", () => {
     expect(await ids(2)).toEqual(await ids(2));
   });
 
-  // Repeatability alone would pass without the ORDER BY: SQLite's plain scan
-  // happens to follow insertion order today. The order is the contract, so pin
-  // it: by id, across the page boundary.
   it("orders by id, across the page boundary", async () => {
     const all = [...(await ids(1)), ...(await ids(2))];
     expect(all).toEqual([...all].sort());

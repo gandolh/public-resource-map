@@ -14,10 +14,6 @@ interface Snapshot {
 
 const pad = (idx: number) => String(idx).padStart(4, "0");
 
-// 0001_ward_cutover was hand-written without a snapshot, so
-// drizzle-kit diffed schema.ts against the pre-cutover 0000 snapshot and offered
-// to re-drop tables that no longer exist. A hand-written migration must ship
-// its snapshot too, chained to the one before it.
 describe("drizzle migration metadata", () => {
   const journal = JSON.parse(readFileSync(`${meta}_journal.json`, "utf8")) as Journal;
 
@@ -38,10 +34,6 @@ describe("drizzle migration metadata", () => {
   });
 });
 
-// The migrated database must be the one `schema.ts` describes. The
-// hand-written 0001 rebuilt tables that did not match it, and nothing noticed:
-// drizzle-kit diffs snapshots, not databases. This compares the real thing,
-// a database migrated from empty against one built from `schema.ts` alone.
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
@@ -50,11 +42,6 @@ import * as schema from "./schema.js";
 
 const migrationsFolder = fileURLToPath(new URL("../../drizzle/", import.meta.url));
 
-/**
- * `CURRENT_TIMESTAMP` and `datetime('now')` write the same UTC text
- * ("YYYY-MM-DD HH:MM:SS"); 0001 spelled one, `schema.ts` the other. Treated as
- * one default rather than rebuilding three tables over a spelling.
- */
 const normalizeDefault = (value: string | null) =>
   value === null ? null : value.replace(/^\((.*)\)$/, "$1").replace(/^datetime\('now'\)$/i, "CURRENT_TIMESTAMP");
 

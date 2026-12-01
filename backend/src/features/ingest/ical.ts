@@ -1,20 +1,7 @@
 import type { EventCategory } from "@public-resource-map/shared";
 import { zonedTimeToInstant } from "../../lib/time.js";
 
-/**
- * A small iCalendar (RFC 5545) reader for event feeds. Municipal
- * and cultural calendars often publish an unadvertised `.ics` feed, the second
- * rung of decisions.md's API-first order, and reading one is a contract, not
- * a scrape.
- *
- * Deliberately narrow: VEVENTs only; times in UTC, in Europe/Bucharest, floating
- * (taken as Bucharest) or all-day. Anything else, including any recurring event
- * (RRULE), is returned with a `problem`, which the pipeline quarantines as
- * needs-attention rather than guessing.
- */
-
 export interface IcalRow {
-  /** The fields a RawEvent wants; validated by the pipeline, not here. */
   raw: Record<string, unknown>;
   problem?: string;
 }
@@ -48,7 +35,6 @@ function unescapeText(value: string): string {
     .trim();
 }
 
-/** A DTSTART/DTEND as an ISO instant, or a reason it cannot be one. */
 export function icalTime(prop: Prop): { iso: string } | { problem: string } {
   const v = prop.value.trim();
   const date = /^(\d{4})(\d{2})(\d{2})$/.exec(v);
@@ -66,12 +52,6 @@ export function icalTime(prop: Prop): { iso: string } | { problem: string } {
   return { iso: zonedTimeToInstant(+y, +m, +d, +hh, +mm, +ss).toISOString() };
 }
 
-/**
- * Best-effort: a source's own category words to ours; unknown stays unset
- * ("other"). Each stem matches from the start of a word, so Romanian endings
- * still match ("meciul", "ateliere") but a stem inside another word does not
- * ("transport" is not sport, "concurs" is not a course); a few are whole words.
- */
 const CATEGORY_WORDS: [RegExp, EventCategory][] = [
   [/\b(?:concert|muzic|music|recital|jazz|opera\b|operet)/, "concert"],
   [/\b(?:teatru|theat|spectacol|stand.?up|comedy)/, "theater"],
@@ -87,23 +67,12 @@ export function guessCategory(text: string): EventCategory | undefined {
   return CATEGORY_WORDS.find(([re]) => re.test(t))?.[1];
 }
 
-/**
- * WordPress shortcodes. The Events Calendar's export can carry a
- * page's raw shortcodes in DESCRIPTION. Teatrul Național's ticket button is
- * `[DKB url="https://www.eventim.ro/…" text="Cumpără bilet" …]`, and without
- * this every one of its events would show that as text.
- *
- * A bracketed tag counts as a shortcode when it has `name="value"` attributes,
- * is a closing `[/name]`, or opens a tag that is closed later in the text.
- * "[sold out]" is none of these and stays.
- */
 const ATTR = String.raw`[\w-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'\]]+)`;
 const SHORTCODE_WITH_ATTRS = new RegExp(String.raw`\[[A-Za-z][\w-]*((?:\s+${ATTR})+)\s*\/?\]`, "g");
 const SHORTCODE_CLOSE = /\[\/([A-Za-z][\w-]*)\]/g;
 const SHORTCODE_BARE = /\[([A-Za-z][\w-]*)\s*\/?\]/g;
 const URL_ATTR = /(?:^|\s)url\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'\]]+))/i;
 
-/** A description without its shortcodes, and the `url` each removed one carried. */
 export function stripShortcodes(text: string): { text: string | undefined; urls: string[] } {
   const urls: string[] = [];
   const closed = new Set([...text.matchAll(SHORTCODE_CLOSE)].map((m) => m[1].toLowerCase()));
@@ -119,11 +88,6 @@ export function stripShortcodes(text: string): { text: string | undefined; urls:
   return { text: tidy(stripped), urls };
 }
 
-/**
- * Trim each line and collapse the blank runs a removed shortcode leaves.
- * `&nbsp;` is the one HTML entity these feeds send, on a line of its own, so it
- * counts as a space. An empty result is no description at all.
- */
 function tidy(text: string): string | undefined {
   const out = text
     .replace(/&nbsp;/gi, " ")
@@ -135,7 +99,6 @@ function tidy(text: string): string | undefined {
   return out || undefined;
 }
 
-/** Only an https link may become a ticket link (the watch-list hardening part 1). */
 function isHttps(value: string): boolean {
   try {
     return new URL(value).protocol === "https:";
@@ -144,11 +107,10 @@ function isHttps(value: string): boolean {
   }
 }
 
-/** Every VEVENT in a feed, as rows for the pipeline. */
 export function parseIcal(text: string): IcalRow[] {
   const rows: IcalRow[] = [];
   let props: Map<string, Prop> | null = null;
-  let depth = 0; // nested components (VALARM) inside a VEVENT are skipped
+  let depth = 0;
 
   for (const line of unfold(text)) {
     if (/^BEGIN:VEVENT$/i.test(line)) {
@@ -189,8 +151,6 @@ function toRow(props: Map<string, Prop>): IcalRow {
     venue: text("LOCATION"),
     description: description.text,
     sourceUrl: text("URL"),
-    // A ticket button in the description is a buy link the source itself
-    // provides (decisions.md), so it may become one here.
     buyUrl: description.urls.find(isHttps),
     cancelled: props.get("STATUS")?.value.trim().toUpperCase() === "CANCELLED" || undefined,
   };

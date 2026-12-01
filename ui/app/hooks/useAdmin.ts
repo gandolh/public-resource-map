@@ -2,8 +2,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CreateSourceInput, ResolvePlaceInput } from "@public-resource-map/shared";
 import { adminApi } from "~/lib/adminApi";
 
-/** Admin data. Every write refreshes what it could have changed. */
-
 export function useSources() {
   return useQuery({ queryKey: ["admin", "sources"], queryFn: adminApi.sources });
 }
@@ -16,7 +14,6 @@ function useInvalidate() {
   const client = useQueryClient();
   return () => {
     void client.invalidateQueries({ queryKey: ["admin"] });
-    // Accepting publishes: the public map and what's on must refetch too.
     void client.invalidateQueries({ queryKey: ["places"] });
     void client.invalidateQueries({ queryKey: ["whats-on"] });
     void client.invalidateQueries({ queryKey: ["place-events"] });

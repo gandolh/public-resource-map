@@ -61,7 +61,6 @@ describe("centroid", () => {
 
 describe("elementsToPlaces", () => {
   const elements: OverpassElement[] = [
-    // node with a name + address → kept
     {
       type: "node",
       id: 1,
@@ -76,7 +75,6 @@ describe("elementsToPlaces", () => {
         opening_hours: "Mo-Fr 09:00-18:00",
       },
     },
-    // way (polygon) with a name, no address → kept, lands at centroid
     {
       type: "way",
       id: 2,
@@ -88,16 +86,13 @@ describe("elementsToPlaces", () => {
       ],
       tags: { name: "City Park", leisure: "park" },
     },
-    // relation with `center` supplied by Overpass `out center`
     {
       type: "relation",
       id: 3,
       center: { lat: 44.43, lon: 26.1 },
       tags: { name: "Grand Museum", tourism: "museum" },
     },
-    // un-named feature → dropped
     { type: "node", id: 4, lat: 45.7, lon: 21.2, tags: { amenity: "library" } },
-    // unmapped tag → kept as `other`
     {
       type: "node",
       id: 5,
@@ -105,7 +100,6 @@ describe("elementsToPlaces", () => {
       lon: 21.21,
       tags: { name: "Corner Bakery", shop: "bakery" },
     },
-    // no geometry at all → dropped
     { type: "way", id: 6, tags: { name: "Ghost Way", leisure: "park" } },
   ];
 
@@ -118,7 +112,6 @@ describe("elementsToPlaces", () => {
 
     const byName = Object.fromEntries(places.map((p) => [p.name, p]));
 
-    // node: full metadata
     expect(byName["Central Library"]).toMatchObject({
       category: "library",
       osmType: "node",
@@ -131,33 +124,27 @@ describe("elementsToPlaces", () => {
       openingHours: "Mo-Fr 09:00-18:00",
     });
 
-    // way: centroid of the square, no address (kept anyway)
     const park = byName["City Park"];
     expect(park.category).toBe("park");
     expect(park.address).toBeNull();
     expect(park.lat).toBeCloseTo(1, 6);
     expect(park.lng).toBeCloseTo(1, 6);
 
-    // relation: uses `center`
     expect(byName["Grand Museum"]).toMatchObject({
       category: "museum",
       lat: 44.43,
       lng: 26.1,
     });
 
-    // unmapped tag → other (visible, not dropped)
     expect(byName["Corner Bakery"].category).toBe("other");
   });
 });
 
 describe("buildOverpassQuery + resolveCity", () => {
-  // Decided 2026-10-04: a city is its municipal boundary, not a box. The box
-  // took in Giroc's and Dumbrăvița's town halls as Timișoara's.
   it("queries inside the city's administrative boundary, for every filter", () => {
     const q = buildOverpassQuery(CITIES.timisoara);
     expect(q).toContain("[out:json]");
     expect(q).toContain("out center tags;");
-    // Overpass area ids are the relation id plus 3,600,000,000.
     expect(q).toContain("area(id:3606927733)->.city;");
     expect(q).toContain('node["amenity"="library"](area.city);');
     expect(q).toContain('way["leisure"="park"](area.city);');
@@ -184,7 +171,6 @@ describe("upsertOsmPlaces + syncOsmForCity (no clobber)", () => {
   });
 
   it("upserts osm rows without touching event-venue or manual-pin rows", async () => {
-    // Seed: an event-venue place, an admin manual pin, and an existing osm row.
     const eventVenueId = randomUUID();
     const manualPinId = randomUUID();
     await t.db.insert(place).values([
@@ -223,8 +209,6 @@ describe("upsertOsmPlaces + syncOsmForCity (no clobber)", () => {
       },
     ]);
 
-    // A re-sync that renames osm node 1, re-touches the protected manual pin,
-    // and inserts a brand-new osm node 2.
     const result = await upsertOsmPlaces(t.db, [
       {
         name: "Central Library (renamed)",
@@ -272,17 +256,14 @@ describe("upsertOsmPlaces + syncOsmForCity (no clobber)", () => {
 
     expect(result).toEqual({ inserted: 1, updated: 1, skippedProtected: 1, unretired: 0 });
 
-    // event-venue row untouched
     const ev = t.db.select().from(place).where(eq(place.id, eventVenueId)).get();
     expect(ev?.name).toBe("Event Venue");
     expect(ev?.source).toBe("event-venue");
 
-    // manual pin untouched (name + coords preserved)
     const mp = t.db.select().from(place).where(eq(place.id, manualPinId)).get();
     expect(mp?.name).toBe("Admin Manual Pin");
     expect(mp?.lat).toBe(45.71);
 
-    // osm node 1 updated in place
     const lib = t.db
       .select()
       .from(place)
@@ -302,7 +283,6 @@ describe("upsertOsmPlaces + syncOsmForCity (no clobber)", () => {
           lon: 21.22,
           tags: { name: "Biblioteca", amenity: "library" },
         },
-        // un-named → dropped
         { type: "node", id: 11, lat: 45.7, lon: 21.2, tags: { leisure: "park" } },
       ],
     };
@@ -344,7 +324,6 @@ describe("syncOsmForCity: timeout and one sync per city", () => {
     elements: [{ type: "node", id: 10, lat: 45.75, lon: 21.22, tags: { name: "Biblioteca", amenity: "library" } }],
   };
 
-  /** An Overpass that answers only when told to. */
   function heldOverpass() {
     let answer!: (r: OverpassResponse) => void;
     let calls = 0;
@@ -357,7 +336,6 @@ describe("syncOsmForCity: timeout and one sync per city", () => {
     return { fetcher, answer: (r: OverpassResponse) => answer(r), calls: () => calls };
   }
 
-  /** An Overpass that never answers; it gives up only when the signal fires, as fetch does. */
   const hungOverpass: OverpassFetcher = (_query, signal) =>
     new Promise((_resolve, reject) => {
       signal?.addEventListener("abort", () => reject(signal.reason));
@@ -425,7 +403,6 @@ describe("syncOsmForCity: retiring places OSM no longer has", () => {
     await t.close();
   });
 
-  /** Libraries with OSM node ids `ids`, as Overpass would answer. */
   const answer = (ids: number[]): OverpassResponse => ({
     elements: ids.map((id) => ({
       type: "node" as const,
@@ -457,7 +434,7 @@ describe("syncOsmForCity: retiring places OSM no longer has", () => {
     expect(second).toMatchObject({ retired: 1, unretired: 0, retirementHeld: 0 });
 
     const gone = byOsmId("5");
-    expect(gone?.retiredAt).not.toBeNull(); // the row stays
+    expect(gone?.retiredAt).not.toBeNull();
     expect(await listedIds()).not.toContain("5");
     const res = await t.app.inject({ method: "GET", url: `/api/places/${gone!.id}` });
     expect(res.statusCode).toBe(404);
@@ -506,15 +483,15 @@ describe("syncOsmForCity: retiring places OSM no longer has", () => {
 
   it("retires nothing when the answer would retire more than 10% of the city, and says so", async () => {
     await sync(range(20));
-    const truncated = await sync(range(17)); // 3 of 20 missing: 15%
+    const truncated = await sync(range(17));
     expect(truncated).toMatchObject({ retired: 0, retirementHeld: 3 });
     expect(await listedIds()).toHaveLength(20);
 
-    const empty = await sync([]); // a failed query that still answered
+    const empty = await sync([]);
     expect(empty).toMatchObject({ retired: 0, retirementHeld: 20 });
     expect(await listedIds()).toHaveLength(20);
 
-    const two = await sync(range(18)); // 2 of 20: exactly 10% is allowed
+    const two = await sync(range(18));
     expect(two).toMatchObject({ retired: 2, retirementHeld: 0 });
   });
 
@@ -564,7 +541,6 @@ describe("syncOsmForCity: retiring places OSM no longer has", () => {
     const past = t.db.select().from(stagedEvent).where(eq(stagedEvent.id, "staged-past")).get();
     expect(past?.status).toBe("accepted");
 
-    // In the review queue, with its reason.
     const { cookie } = await t.signIn("admin");
     const queue = await t.app.inject({ method: "GET", url: "/api/admin/staged-events", headers: { cookie } });
     const row = (queue.json() as { data: { id: string; issues: string | null }[] }).data.find(

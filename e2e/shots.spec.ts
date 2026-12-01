@@ -3,11 +3,6 @@ import path from "node:path";
 import type { Page } from "@playwright/test";
 import { test, expect, signIn, SEED } from "./fixtures";
 
-/**
- * Screenshots of every screen at both widths and both themes, for comparing a build with its
- * comps. Runs only when SHOTS_DIR names a folder, so `npm run test:e2e` skips it:
- * `SHOTS_DIR=<dir> npx playwright test shots`.
- */
 const dir = process.env.SHOTS_DIR;
 test.skip(!dir, "set SHOTS_DIR to take screenshots");
 
@@ -16,7 +11,6 @@ const WIDTHS = [
   { name: "390", width: 390, height: 844 },
 ] as const;
 
-/** București at street zoom with Museums and Libraries chosen, the map comp's view. */
 const MAP_VIEW = "?city=bucuresti&f=museum,library&map=16/44.4393/26.0966";
 
 async function settle(page: Page) {
@@ -37,7 +31,6 @@ for (const theme of ["light", "dark"] as const) {
         await settle(page);
         const file = path.join(dir!, `${screen}-${theme}-${size.name}`);
         await page.screenshot({ path: `${file}.png` });
-        // Where the live map shows (above a sheet), so a comparison with a comp can leave it out.
         const mask = await page.evaluate(() => {
           const map = document.querySelector(".leaflet-container")?.getBoundingClientRect();
           if (!map) return null;

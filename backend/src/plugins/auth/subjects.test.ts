@@ -3,15 +3,8 @@ import { buildTestApp, type TestApp } from "../../test/harness.js";
 import { favoriteEvent, favoritePlace, notification, place, event } from "../../db/schema.js";
 import { adoptWardSubjects } from "./subjects.js";
 
-/**
- * Since Ward's local accounts (2026-10-13), rows keyed by a Ward subject from before prm had
- * users keep their keys. Each subject becomes a local user whose id is that
- * subject, linked to it.
- */
-
 const ANA = "0123456789abcdef0123456789abcdef";
 const DAN = "fedcba9876543210fedcba9876543210";
-/** Shares ANA's first eight characters, so its short placeholder is taken. */
 const TWIN = "01234567ffffffffffffffffffffffff";
 
 let t: TestApp;
@@ -19,7 +12,6 @@ afterEach(async () => {
   await t.close();
 });
 
-/** What prm's database held before 2026-10-13: rows keyed by Ward subjects. */
 function legacyRows(db: TestApp["db"]) {
   db.insert(place)
     .values({ id: "museum", name: "Muzeul", category: "museum", city: "Timișoara", lat: 45.75, lng: 21.22 })
@@ -54,13 +46,11 @@ describe("adopting Ward subjects on boot", () => {
     }
     expect((await accounts.findUserById(ANA))?.username).toBe("user-01234567");
     expect((await accounts.findUserById(DAN))?.username).toBe("user-fedcba98");
-    // The twin's short name was taken: it gets the whole subject.
     expect((await accounts.findUserById(TWIN))?.username).toBe(`user-${TWIN}`);
   });
 
   it("a migrated person sees their rows once signed in", async () => {
     t = await buildTestApp({ before: legacyRows });
-    // Their next "Sign in with Ward" finds the linked user, not a new one.
     const { user, created } = await t.identities.userForSignIn({
       subject: DAN,
       username: "dan",

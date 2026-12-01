@@ -8,11 +8,6 @@ import type { FavoriteKind } from "~/lib/meApi";
 import { Popover, PopoverDescription, PopoverTitle } from "~/components/ui/Popover";
 import { cn } from "~/lib/utils";
 
-/**
- * Follow a place, or ask to be reminded of an event. Signed out,
- * the star explains itself and offers prm's login and register pages,
- * carrying the favourite along so it is completed on the way back.
- */
 export function FavoriteStar({
   kind,
   id,
@@ -60,7 +55,6 @@ export function FavoriteStar({
     );
   }
 
-  // Back to this very page, with the favourite to finish.
   const params = new URLSearchParams(location.search);
   params.set(PENDING_FAVORITE, `${kind}:${id}`);
   const next = browserPath(location.pathname, `?${params}`);

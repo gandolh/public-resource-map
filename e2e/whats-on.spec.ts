@@ -1,7 +1,5 @@
 import { test, expect } from "./fixtures";
 
-/** The citywide index: the same filters as the map, every row linked to its place. */
-
 test("lists what's on, each event naming its source", async ({ page }) => {
   await page.goto("whats-on");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Timișoara/);

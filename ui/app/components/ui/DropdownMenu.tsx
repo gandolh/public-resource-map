@@ -57,10 +57,8 @@ export function DropdownMenuLabel({ className, children }: { className?: string;
   return <div className={cn("px-2.5 pt-1.5 pb-1 label-cap", className)}>{children}</div>;
 }
 
-/** A group of menu items of which exactly one is chosen: the screen reader hears which. */
 export const DropdownMenuRadioGroup = Menu.RadioGroup;
 
-/** One choice in a `DropdownMenuRadioGroup`. Choosing it closes the menu, as an ordinary item does. */
 export function DropdownMenuRadioItem({
   className,
   children,

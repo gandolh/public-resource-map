@@ -23,24 +23,14 @@ import { eventPublished, publicationOf, type Publication } from "../sources/inde
 import { geocodeAddress, nominatimProvider, type GeocodeProvider } from "./geocode.js";
 import { matchVenue, normalizeText, normalizeVenue, type MatchCandidate } from "./match.js";
 
-/**
- * The event ingestion pipeline: fetch → validate → dedup → match
- * venue to place → geocode the rest → reconcile with what is already live →
- * a staged diff. Nothing reaches the public `event` table until an admin
- * accepts it.
- */
-
 export interface IngestDeps {
   adapters: AdapterRegistry;
-  /** Null when no identifying User-Agent is configured: unmatched venues go to manual pinning. */
   geocoder: GeocodeProvider | null;
   fetchText: (url: string) => Promise<string>;
   now: () => Date;
-  /** Refuses a source the registry marks `forbidden` (the iaBilet rule): it may run in development only. */
   production: boolean;
 }
 
-/** The real sources, geocoder and clock, from the settings. */
 export function defaultIngestDeps(
   config: Pick<Config, "ingestUserAgent" | "nominatimUserAgent" | "production">,
 ): IngestDeps {
@@ -53,13 +43,10 @@ export function defaultIngestDeps(
   };
 }
 
-/** Sources flicker: an accepted event must be missing this long before it turns stale. */
 export const GRACE_MS = 3 * 24 * 60 * 60 * 1000;
-/** A run below this share of the last one is suspect, once the last one was big enough to judge by. */
 const SUSPECT_RATIO = 0.5;
 const SUSPECT_MIN_PREVIOUS = 4;
 
-/** A refusal from the pipeline; the error plugin answers it with its code's status. */
 export class IngestError extends ApiError {
   constructor(code: ErrorCode, message: string) {
     super(code, message);
@@ -71,19 +58,16 @@ const PENDING: StagedStatus[] = ["new", "changed", "needs-attention"];
 
 type StagedRow = typeof stagedEvent.$inferSelect;
 
-/** The Bucharest calendar day of an instant: cross-source dedup compares days, not seconds. */
 function bucharestDay(iso: string): string {
   const p = zonedParts(new Date(iso));
   return `${p.year}-${p.month}-${p.day}`;
 }
 
-/** The source's own identity for a listing: its UID, or failing that its URL, start and title. */
 function listingKey(e: RawEvent): string {
   if (e.externalId) return `id:${e.externalId}`;
   return `url:${e.sourceUrl ?? ""}|${e.startDate}|${normalizeText(e.title)}`;
 }
 
-/** A key for a row that did not even validate, so it is quarantined once, not once per refresh. */
 function quarantineKey(raw: Record<string, unknown>): string {
   if (typeof raw.externalId === "string" && raw.externalId) return `id:${raw.externalId}`;
   return `raw:${createHash("sha1").update(JSON.stringify(raw)).digest("hex")}`;
@@ -92,7 +76,6 @@ function quarantineKey(raw: Record<string, unknown>): string {
 const sameInstant = (a: string | null | undefined, b: string | null | undefined) =>
   (a ? Date.parse(a) : null) === (b ? Date.parse(b) : null);
 
-/** The staged columns a validated listing fills. */
 function listingFields(e: RawEvent, sourceName: string) {
   return {
     title: e.title,
@@ -112,7 +95,6 @@ function listingFields(e: RawEvent, sourceName: string) {
   };
 }
 
-/** Run one source's refresh and stage its diff. */
 export async function refreshSource(
   db: DB,
   sourceId: string,
@@ -166,7 +148,6 @@ export async function refreshSource(
     return { ...summary, status: "error", error: message };
   }
 
-  // A retired place is no venue for a new listing.
   const cityPlaces = db
     .select({ id: place.id, name: place.name })
     .from(place)
@@ -179,13 +160,11 @@ export async function refreshSource(
       .where(and(eq(stagedEvent.sourceId, sourceId), eq(stagedEvent.externalKey, key)))
       .get();
 
-  // A live event the registry holds back is no reason to drop another source's copy.
   const publication = publicationOf(db, registry);
   const seen = new Set<string>();
   for (const row of rows) {
     const parsed = row.problem ? null : rawEventSchema.safeParse(row.raw);
     if (!parsed?.success) {
-      // Quarantine: a mis-parsing adapter fills needs-attention, never the diff.
       const key = quarantineKey(row.raw);
       if (seen.has(key)) continue;
       seen.add(key);
@@ -247,7 +226,6 @@ export async function refreshSource(
       updatedAt: runAt,
     };
     if (existing) {
-      // A listing that used to be quarantined and now parses: it joins the diff.
       db.update(stagedEvent).set(values).where(eq(stagedEvent.id, existing.id)).run();
     } else {
       db.insert(stagedEvent)
@@ -278,7 +256,6 @@ export async function refreshSource(
   return summary;
 }
 
-/** Match first (free), geocode only what no place matched (decisions.md → Geocoding). */
 async function resolveVenue(
   db: DB,
   e: RawEvent,
@@ -299,10 +276,6 @@ async function resolveVenue(
   return coords ? { ...base, ...coords } : base;
 }
 
-/**
- * The same event already live, or already waiting, from another source:
- * normalized title, same Bucharest day, same city (decisions.md → dedup).
- */
 async function isCrossSourceDuplicate(
   db: DB,
   e: RawEvent,
@@ -328,7 +301,6 @@ async function isCrossSourceDuplicate(
         eq(stagedEvent.normalizedTitle, title),
         eq(eventSource.city, city.name),
         inArray(stagedEvent.status, ["new", "changed"]),
-        // A forbidden source's pending copy is never accepted, so it is no reason to drop this one.
         publication.forbiddenRows.length > 0 ? notInArray(stagedEvent.sourceId, publication.forbiddenRows) : undefined,
       ),
     )
@@ -336,12 +308,6 @@ async function isCrossSourceDuplicate(
   return staged.some((r) => r.sourceId !== sourceId && bucharestDay(r.startDate) === day);
 }
 
-/**
- * A listing seen before. Accepted: compare with the live event, tiered
- * (decisions.md): when, where or whether it happens goes back to the admin as
- * `changed`; price, text and links update silently; nothing else matters.
- * Still pending: take the latest version. Rejected: stays rejected.
- */
 async function reconcile(
   db: DB,
   existing: StagedRow,
@@ -396,7 +362,6 @@ async function reconcile(
     currency: e.currency ?? null,
   };
   const differs = (Object.keys(silent) as (keyof typeof silent)[]).some((k) => (live[k] ?? null) !== silent[k]);
-  // A listing back after going stale is live again.
   const revive = live.status === "stale" ? { status: "live" } : {};
   if (differs || live.status === "stale") {
     db.update(event)
@@ -412,7 +377,6 @@ async function reconcile(
     .run();
 }
 
-/** Accepted events the source stopped listing more than the grace window ago turn stale. */
 async function markVanished(db: DB, sourceId: string, cutoff: string, runAt: string): Promise<number> {
   const gone = db
     .select({ eventId: stagedEvent.eventId })
@@ -439,21 +403,12 @@ async function markVanished(db: DB, sourceId: string, cutoff: string, runAt: str
 export interface AcceptResult {
   accepted: { stagedId: string; eventId: string }[];
   skipped: { id: string; reason: string }[];
-  /** Inbox items written for people who favourited a place that just got events. */
   notified: number;
 }
 
-/**
- * Accept staged rows: each becomes (or updates) a live event, in its own
- * transaction. A row with no place yet is skipped with a reason: an event
- * always has a place (resolve it first, or drop a manual pin). A row from a
- * source the registry forbids is skipped too: it would be held back anyway.
- * Newly published events then notify the people who favourited their place.
- */
 export function acceptStaged(db: DB, ids: string[], now: Date, registry: SourceRegistry): AcceptResult {
   const result: AcceptResult = { accepted: [], skipped: [], notified: 0 };
   const at = now.toISOString();
-  // New and live only: a re-accepted change or a cancellation is not news.
   const published: { eventId: string; placeId: string }[] = [];
   for (const id of ids) {
     db.transaction((tx) => {
@@ -511,10 +466,6 @@ export function acceptStaged(db: DB, ids: string[], now: Date, registry: SourceR
 
 type Tx = Parameters<Parameters<DB["transaction"]>[0]>[0];
 
-/**
- * The place for a venue no OSM place matched. Reused when an earlier accept
- * already created it, so two events at "Club Daos" share one pin.
- */
 function venuePlace(tx: Tx, row: StagedRow, cityName: string, at: string): string {
   const name = row.venueName ?? row.title;
   const wanted = normalizeVenue(name);
@@ -543,7 +494,6 @@ function venuePlace(tx: Tx, row: StagedRow, cityName: string, at: string): strin
     .get().id;
 }
 
-/** Reject pending rows; a rejected listing does not come back on later refreshes. */
 export async function rejectStaged(db: DB, ids: string[], now: Date) {
   const res = db
     .update(stagedEvent)
@@ -553,7 +503,6 @@ export async function rejectStaged(db: DB, ids: string[], now: Date) {
   return { rejected: res.changes };
 }
 
-/** Settle a staged row's place: an existing place in its city, or a manual pin inside the city. */
 export async function resolveStagedPlace(db: DB, id: string, input: ResolvePlaceInput, now: Date) {
   const row = db.select().from(stagedEvent).where(eq(stagedEvent.id, id)).get();
   if (!row) throw new IngestError("STAGED_NOT_FOUND", "No such staged event");
@@ -589,7 +538,6 @@ export async function resolveStagedPlace(db: DB, id: string, input: ResolvePlace
   return stagedDto(updated);
 }
 
-/** A staged row as the review page reads it: its candidates and its payload's notes unpacked. */
 function stagedDto({ payload, candidates, ...r }: StagedRow) {
   const parsed = payload ? (JSON.parse(payload) as { issues?: string; cancelled?: boolean }) : {};
   return {
@@ -602,7 +550,6 @@ function stagedDto({ payload, candidates, ...r }: StagedRow) {
   };
 }
 
-/** The diff, newest first; pending rows unless a status is asked for. */
 export async function listStaged(db: DB, filter: { sourceId?: string; status?: StagedStatus }) {
   const rows = db
     .select()

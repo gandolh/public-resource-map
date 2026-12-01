@@ -26,7 +26,6 @@ describe("parseIcal", () => {
     expect(row.raw).toMatchObject({
       externalId: "abc-1@cpt.ro",
       title: "Concert în aer liber, Fanfara",
-      // 19:00 in Bucharest in October is 16:00 UTC (EEST, +3).
       startDate: "2026-10-10T16:00:00.000Z",
       endDate: "2026-10-10T18:00:00.000Z",
       venue: "Sala Mare, Casa de Cultură",
@@ -46,7 +45,7 @@ describe("parseIcal", () => {
     );
     expect(rows.map((r) => r.raw.startDate)).toEqual([
       "2026-12-01T10:00:00.000Z",
-      "2026-12-01T08:00:00.000Z", // EET, +2
+      "2026-12-01T08:00:00.000Z",
       "2026-11-30T22:00:00.000Z",
     ]);
   });
@@ -83,9 +82,6 @@ describe("parseIcal", () => {
   });
 });
 
-// Teatrul Național Timișoara's export carries a WordPress button
-// plugin's shortcodes in DESCRIPTION. Lines below are as its feed sends them
-// (2026-10-07), with iCal's own escaping.
 const TICKET = "https://www.eventim.ro/event/o-scrisoare-pierduta-teatrul-national-mihai-eminescu-22097293/";
 const DKB_TICKET =
   `[DKB url="${TICKET}" text="Cumpără bilet" title="Cumpără bilet" type="large" style="gradient" ` +
@@ -152,8 +148,6 @@ describe("parseIcal: WordPress shortcodes", () => {
   });
 });
 
-// Found walking TP-07: "Walk: matched at the art museum" came out
-// Sport, because `match` matched inside "matched". Words match from their start.
 describe("guessCategory", () => {
   it("reads a source's own words, in Romanian or English, with or without diacritics", () => {
     expect(guessCategory("Concert de jazz")).toBe("concert");

@@ -8,10 +8,6 @@ import { createDb } from "./index.js";
 
 const migrationsFolder = fileURLToPath(new URL("../../drizzle", import.meta.url));
 
-/**
- * What the connection promises. A file, not ":memory:", because an
- * in-memory database cannot be in WAL mode.
- */
 describe("the database connection", () => {
   let dir: string | null = null;
   const open = () => {
@@ -28,7 +24,7 @@ describe("the database connection", () => {
     const { sqlite } = open();
     try {
       expect(sqlite.pragma("journal_mode", { simple: true })).toBe("wal");
-      expect(sqlite.pragma("synchronous", { simple: true })).toBe(1); // NORMAL
+      expect(sqlite.pragma("synchronous", { simple: true })).toBe(1);
       expect(sqlite.pragma("foreign_keys", { simple: true })).toBe(1);
       expect(sqlite.pragma("busy_timeout", { simple: true })).toBe(5000);
     } finally {

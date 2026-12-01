@@ -1,9 +1,5 @@
 import { test, expect, seededPlace, SEED } from "./fixtures";
 
-/**
- * Signed out: the star explains itself and its sign-in link carries
- * the favourite through prm's login page, back to this page.
- */
 test("a signed-out star offers sign-in that returns here with the favourite", async ({ page, request }) => {
   const museum = await seededPlace(request, SEED.places.tmArtMuseum);
   await page.goto(`places/${museum.id}`);
@@ -13,6 +9,5 @@ test("a signed-out star offers sign-in that returns here with the favourite", as
   const href = await page.getByRole("link", { name: "Log in" }).last().getAttribute("href");
   const next = new URL(href!, "http://x").searchParams.get("next");
   expect(next).toBe(`/prm/places/${museum.id}?favorite=place%3A${museum.id}`);
-  // The bell is for signed-in people only.
   await expect(page.getByRole("button", { name: /Notifications/ })).toHaveCount(0);
 });

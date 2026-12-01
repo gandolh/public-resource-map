@@ -8,34 +8,22 @@ import type { DB } from "../../db/index.js";
 import { errorBodySchema } from "../../lib/api-error.js";
 import { isEventHeldBack, placePublished, publicationOf } from "../sources/index.js";
 
-/** What this feature takes from the app's context. */
 export interface Options {
   db: DB;
   sources: SourceRegistry;
 }
 
-/** `GET /api/favorites`: the ids a person follows and saved. */
 const favoritesSchema: z.ZodType<FavoritesDto> = z.object({
   places: z.array(z.string()),
   events: z.array(z.string()),
 });
 
-/** Any id: an unknown one is the handler's 404. */
 const placeParamsSchema = z.object({ placeId: z.string() });
 const eventParamsSchema = z.object({ eventId: z.string() });
 
-/** Adding: nothing to send, or the target is gone. */
 const addResponse = { 204: z.null(), 404: errorBodySchema };
-/** Removing is idempotent: always 204. */
 const removeResponse = { 204: z.null() };
 
-/**
- * Favourites. Everything here is per person, keyed on
- * the local user id (the `subject` column; a migrated user's id is their Ward
- * subject), and signed-in only: none of it is on the public allowlist in
- * `plugins/auth/index.ts`. Adding and removing are idempotent, so a double tap or a
- * retried request leaves one row or none.
- */
 export const favoriteRoutes: FastifyPluginAsyncZod<Options> = async (app, { db, sources }) => {
   const notFound = (what: string) => ({ code: "NOT_FOUND", message: `No such ${what}` });
 
@@ -94,7 +82,6 @@ export const favoriteRoutes: FastifyPluginAsyncZod<Options> = async (app, { db, 
     { schema: { params: eventParamsSchema, response: addResponse } },
     async (req, reply) => {
       const target = db.select({ id: event.id }).from(event).where(eq(event.id, req.params.eventId)).get();
-      // An event the source registry holds back is not there to save.
       if (!target || isEventHeldBack(db, publicationOf(db, sources), target.id)) {
         return reply.status(404).send(notFound("event"));
       }

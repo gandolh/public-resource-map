@@ -4,18 +4,15 @@ import type { ReactNode } from "react";
 import { useI18n } from "~/lib/i18n";
 import { cn } from "~/lib/utils";
 
-/** The app's one manager, so code outside React can raise a toast. */
 const manager = Toast.createToastManager();
 
 export interface NotifyOptions {
   title: ReactNode;
   description?: ReactNode;
   type?: "info" | "success" | "error";
-  /** Milliseconds before it closes; 0 keeps it until dismissed. An error defaults to 0. */
   timeout?: number;
 }
 
-/** Shows a toast and returns its id. An error stays until dismissed and is announced at once. */
 export function notify({ title, description, type = "info", timeout }: NotifyOptions): string {
   return manager.add({
     title,
@@ -26,7 +23,6 @@ export function notify({ title, description, type = "info", timeout }: NotifyOpt
   });
 }
 
-/** Wraps the app once. The viewport sits above the phone's tab bar and lets taps through to the map. */
 export function ToastHost({ children }: { children: ReactNode }) {
   return (
     <Toast.Provider toastManager={manager} limit={3}>

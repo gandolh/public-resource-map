@@ -5,11 +5,6 @@ import { useI18n } from "~/lib/i18n";
 import { AuthErrorNotice, Field, Notice } from "./fields";
 import { SettingsSection } from "./SettingsSection";
 
-/**
- * Link or unlink a Ward account. Both ask for the account's local password again,
- * so a session left open on a shared screen can't tie the account to someone else's
- * Ward. A refusal stays on the page, beside the field, and the field keeps focus.
- */
 export function WardLink({
   enabled,
   linked,
@@ -27,7 +22,6 @@ export function WardLink({
   if (!enabled) return <SettingsSection title={t("settings.wardTitle")} lead={t("settings.wardOff")} />;
 
   const error: AuthError | null = link.error ?? unlink.error ?? null;
-  // The library's "invalid_credentials" reads "name or password"; here only the password is typed.
   const wrongPassword = error?.code === "invalid_credentials";
 
   const submit = (e: FormEvent<HTMLFormElement>) => {

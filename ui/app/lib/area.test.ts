@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { inArea, pointInRing, type AreaRing } from "./area";
 
-// A rough box around Timișoara's centre (lat 45.74–45.77, lng 21.20–21.25).
 const box: AreaRing = [
   [45.74, 21.2],
   [45.77, 21.2],
@@ -38,7 +37,6 @@ describe("pointInRing", () => {
   });
 
   it("follows even-odd on a self-crossing freehand loop", () => {
-    // A bow tie: a top and a bottom triangle meeting at (1, 1).
     const bowTie: AreaRing = [
       [0, 0],
       [2, 2],

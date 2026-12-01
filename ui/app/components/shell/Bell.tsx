@@ -7,10 +7,6 @@ import { useI18n } from "~/lib/i18n";
 import { Popover, PopoverTitle } from "~/components/ui/Popover";
 import { cn } from "~/lib/utils";
 
-/**
- * The inbox: new events at places you follow, one item per place
- * and batch, and day-before reminders. Opening it marks everything read.
- */
 export function Bell() {
   const { t } = useI18n();
   const signedIn = useAuthStore((s) => s.status === "authenticated" && s.user !== null);
@@ -84,7 +80,6 @@ function Item({ item }: { item: NotificationDto }) {
           {content}
         </Link>
       ) : (
-        // No place, or one OSM no longer has: named, not a broken link.
         <div className="px-3.5 py-2.5">
           {content}
           {item.place && <span className="mt-0.5 block text-meta text-fg-faint">{t("place.unlisted")}</span>}

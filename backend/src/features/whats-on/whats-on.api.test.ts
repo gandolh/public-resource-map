@@ -14,8 +14,6 @@ function inDays(days: number, hour = 12): string {
   return d.toISOString();
 }
 
-// The map, the place panel and the what's-on index are three lenses on one set
-// of rows. These tests exist to keep them agreeing.
 describe("place programme + citywide what's-on", () => {
   let t: TestApp;
 
@@ -75,7 +73,6 @@ describe("place programme + citywide what's-on", () => {
         status: "live",
         startDate: inDays(10),
       },
-      // Excluded on every surface: retracted, already over, and beyond horizon.
       {
         id: randomUUID(),
         placeId: MUSEUM,
@@ -113,7 +110,7 @@ describe("place programme + citywide what's-on", () => {
     const byName = Object.fromEntries(
       res.json().data.map((p: { name: string; upcomingEventCount: number }) => [p.name, p.upcomingEventCount]),
     );
-    expect(byName["Muzeul de Artă"]).toBe(2); // stale, past and out-of-horizon excluded
+    expect(byName["Muzeul de Artă"]).toBe(2);
     expect(byName["Parcul Central"]).toBe(1);
     expect(byName["Biblioteca Județeană"]).toBe(0);
   });
@@ -128,8 +125,6 @@ describe("place programme + citywide what's-on", () => {
 
   it("the timing lens removes places instead of dimming them", async () => {
     const res = await t.app.inject({ method: "GET", url: "/api/places?city=Timișoara&lens=today" });
-    // Nothing is scheduled for today in the fixture, so the map goes empty
-    // rather than returning greyed-out pins.
     expect(res.json().total).toBe(0);
   });
 

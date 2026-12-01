@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-/** One titled block of the account settings page. */
 export function SettingsSection({ title, lead, children }: { title: string; lead?: string; children?: ReactNode }) {
   return (
     <section className="mt-8 border-t border-line pt-6 first:mt-6 first:border-t-0 first:pt-0">

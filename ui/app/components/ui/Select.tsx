@@ -10,22 +10,15 @@ export interface SelectItem<Value extends string> {
 
 export interface SelectProps<Value extends string> {
   label: ReactNode;
-  /** Every choice, with the label the trigger shows for it (base-ui rule 10). */
   items: SelectItem<Value>[];
-  /** Uncontrolled: the value a form starts with. */
   defaultValue?: Value;
   value?: Value;
   onValueChange?: (value: Value) => void;
-  /** For a form: the name the value is sent under. */
   name?: string;
   disabled?: boolean;
   className?: string;
 }
 
-/**
- * A choice from a short list. It submits with its form under `name`, as the
- * native select it replaces did.
- */
 export function Select<Value extends string>({
   label,
   items,

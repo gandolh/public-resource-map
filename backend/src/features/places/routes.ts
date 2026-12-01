@@ -24,17 +24,6 @@ import { pageOf } from "../../lib/page.js";
 import { idParamsSchema } from "../../lib/params.js";
 import { eventCredits, eventPublished, placeCredits, placePublished, publicationOf } from "../sources/index.js";
 
-/**
- * Live events at a place that are on during the lens window (starting in it, or
- * already running through it: see `liveInWindow`), as a correlated
- * scalar subquery. This is what lets a pin show "3 things on here" without the
- * map firing one request per pin.
- *
- * Built through the query builder rather than a raw `sql` template on purpose:
- * a hand-written template renders its columns unqualified, so `place_id = id`
- * silently resolves both sides to the subquery's own table and every count
- * comes back zero. The builder emits `"event"."place_id" = "place"."id"`.
- */
 function upcomingCountExpr(db: DB, from: string, to: string, published: SQL | undefined) {
   const sub = db
     .select({ c: sql<number>`count(*)` })
@@ -43,19 +32,12 @@ function upcomingCountExpr(db: DB, from: string, to: string, published: SQL | un
   return sql<number>`(${sub})`;
 }
 
-/** What this feature takes from the app's context. */
 export interface Options {
   db: DB;
   sources: SourceRegistry;
 }
 
-/**
- * Public places API. Serves the map + place panel FAST from SQLite —
- * OSM data is ingested once (see `POST /api/admin/osm/sync`) and never fetched
- * from Overpass on user traffic. Renames the transitional `/api/resources`.
- */
 export const placeRoutes: FastifyPluginAsyncZod<Options> = async (app, { db, sources }) => {
-  /** The places as the API answers them, each with its credits. */
   const toPlaces = (rows: Parameters<typeof rowToPlace>[0][], publication = publicationOf(db, sources)) => {
     const credits = placeCredits(db, publication, rows);
     return rows.map((r) => rowToPlace(r, credits.get(r.id) ?? []));
@@ -72,8 +54,6 @@ export const placeRoutes: FastifyPluginAsyncZod<Options> = async (app, { db, sou
     const publication = publicationOf(db, sources);
     const eventCount = upcomingCountExpr(db, from, to, eventPublished(db, publication));
 
-    // A retired place (OSM no longer has it) is on no public surface, and neither is a place
-    // whose source the registry forbids.
     const conditions = [isNull(place.retiredAt)];
     const shown = placePublished(db, publication);
     if (shown) conditions.push(shown);
@@ -87,8 +67,6 @@ export const placeRoutes: FastifyPluginAsyncZod<Options> = async (app, { db, sou
     const categories = parseCsv(category);
     if (categories.length > 0) conditions.push(inArray(place.category, categories));
 
-    // The timing lens removes places rather than dimming them — at city pin
-    // density a dimmed pin is invisible (locked 2026-06-28 stress test).
     if (lens !== "all") conditions.push(sql`${eventCount} > 0`);
 
     const where = sql.join(conditions, sql` AND `);
@@ -99,8 +77,6 @@ export const placeRoutes: FastifyPluginAsyncZod<Options> = async (app, { db, sou
         .select({ ...getTableColumns(place), upcomingEventCount: eventCount })
         .from(place)
         .where(where)
-        // A total order, so pages are disjoint and repeatable: without it SQLite
-        // returns scan order and offset paging can overlap or skip.
         .orderBy(asc(place.id))
         .limit(pageSize)
         .offset(offset),
@@ -118,12 +94,6 @@ export const placeRoutes: FastifyPluginAsyncZod<Options> = async (app, { db, sou
     };
   });
 
-  /**
-   * What is on at one place. This is the other half of the place panel: the
-   * panel's identity block comes from `/places/:id`, its programme from here.
-   * Live and not yet over (upcoming, or running now) — a past or retracted
-   * event never reaches a user.
-   */
   const eventsSchema = {
     params: idParamsSchema,
     querystring: placeEventsQuerySchema,
@@ -172,9 +142,6 @@ export const placeRoutes: FastifyPluginAsyncZod<Options> = async (app, { db, sou
     return toPlaces([row], publication)[0];
   });
 
-  // The write routes are admin-only: they were open to anyone, so
-  // a curl could delete every place or publish an unreviewed event. Kept, not
-  // removed, as an escape hatch for manual fixes until the admin UI exists.
   const createSchema = { body: createPlaceSchema, response: { 201: placeSchema, 400: errorBodySchema } };
   app.post("/places", { preValidation: requireRole(ROLES.admin), schema: createSchema }, async (req, reply) => {
     const { lat, lng, ...rest } = req.body;
@@ -196,8 +163,6 @@ export const placeRoutes: FastifyPluginAsyncZod<Options> = async (app, { db, sou
     try {
       result = await db.delete(place).where(eq(place.id, req.params.id));
     } catch (err) {
-      // Still referenced by an event, a staged event, a favorite or a
-      // notification: a refusal, not a 500.
       if (isForeignKeyViolation(err)) {
         return reply.status(409).send({ code: "PLACE_IN_USE", message: "Place is still referenced" });
       }

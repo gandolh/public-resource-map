@@ -12,14 +12,13 @@ describe("boundingBox", () => {
 
   it("widens with radius (~1 deg lat per 111 km)", () => {
     const box = boundingBox(0, 0, 111);
-    expect(box.maxLat - box.minLat).toBeCloseTo(2, 1); // ±1 deg
+    expect(box.maxLat - box.minLat).toBeCloseTo(2, 1);
   });
 
   it("stretches longitude more than latitude at high latitude (cos(lat) scaling)", () => {
     const box = boundingBox(60, 10, 10);
     const latSpan = box.maxLat - box.minLat;
     const lngSpan = box.maxLng - box.minLng;
-    // at 60°N, cos(60°)=0.5 → longitude delta is ~2x the latitude delta
     expect(lngSpan).toBeGreaterThan(latSpan * 1.9);
   });
 

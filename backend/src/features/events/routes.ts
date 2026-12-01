@@ -14,7 +14,6 @@ import { pageOf } from "../../lib/page.js";
 import { idParamsSchema } from "../../lib/params.js";
 import { eventCredits, eventPublished, placePublished, publicationOf } from "../sources/index.js";
 
-/** What this feature takes from the app's context. */
 export interface Options {
   db: DB;
   sources: SourceRegistry;
@@ -31,7 +30,6 @@ export const eventRoutes: FastifyPluginAsyncZod<Options> = async (app, { db, sou
     const box = boundingBox(lat, lng, radiusKm);
     const publication = publicationOf(db, sources);
 
-    // Events attach to a place; proximity is filtered via the place's coords.
     const conditions = [
       isNull(place.retiredAt),
       sql`${place.lat} BETWEEN ${box.minLat} AND ${box.maxLat}`,
@@ -72,7 +70,6 @@ export const eventRoutes: FastifyPluginAsyncZod<Options> = async (app, { db, sou
 
   const oneSchema = { params: idParamsSchema, response: { 200: eventSchema, 404: errorBodySchema } };
   app.get("/events/:id", { schema: oneSchema }, async (req, reply) => {
-    // An event at a retired place is hidden with it, and so is one from a forbidden source.
     const publication = publicationOf(db, sources);
     const row = db
       .select({ event })
@@ -92,8 +89,6 @@ export const eventRoutes: FastifyPluginAsyncZod<Options> = async (app, { db, sou
     return rowToEvent(row.event, eventCredits(db, publication, [row.event.id]).get(row.event.id) ?? null);
   });
 
-  // Admin-only, like the place writes. Anonymous POSTs used to
-  // publish straight to `live`, skipping the review gate.
   const createSchema = { body: createEventSchema, response: { 201: eventSchema, 400: errorBodySchema } };
   app.post("/events", { preValidation: requireRole(ROLES.admin), schema: createSchema }, async (req, reply) => {
     const id = randomUUID();
@@ -102,7 +97,6 @@ export const eventRoutes: FastifyPluginAsyncZod<Options> = async (app, { db, sou
 
     const row = db.select().from(event).where(eq(event.id, id)).get();
     if (!row) throw new Error(`Event ${id} was not found after its insert`);
-    // Made by hand, so no source row published it: no credit.
     return reply.status(201).send(rowToEvent(row, null));
   });
 

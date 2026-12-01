@@ -5,17 +5,9 @@ import { fixture, seedDatabase } from "./seed-data.js";
 import { createAccounts, createSqliteStore } from "../../vendor/ward/ward-auth.js";
 import { ROLES, storeHandle } from "../plugins/auth/index.js";
 
-/**
- * `npm run db:seed -w backend`: reset the dev database to the Timișoara +
- * București seed (seed-data.ts). Set SEED_DEMO_USERNAME (and, the first time,
- * SEED_DEMO_PASSWORD) to give that local user favourites and a notification;
- * the user is created if it does not exist. No credential lives in this repo.
- */
 const settings = loadSeedConfig();
 const dbPath = settings.databasePath;
 
-// Seeding resets every place, event, favourite and notification. It is for
-// dev and e2e databases, never a live one.
 if (settings.production) {
   console.error("Refusing to seed a production server (its settings say production): seeding wipes places and events.");
   process.exit(1);

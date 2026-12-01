@@ -40,44 +40,21 @@ import {
   stagedEventSchema,
 } from "./schemas.js";
 
-/** What this feature takes from the app's context. */
 export interface Options {
   db: DB;
-  /** The sources, geocoder and clock; a test passes fakes. */
   ingest: IngestDeps;
-  /** Kicked after an accept that wrote inbox rows, so their mail goes out. */
   notifyMail: MailSweeper;
-  /** The source registry: a source row must be one of its publishers. */
   sources: SourceRegistry;
 }
 
-/**
- * The admin side of event ingestion. Every route is behind
- * `requireRole("admin")` (401 anonymous, 403 for a `user`). A refresh
- * stages a diff; only `accept` puts anything in front of the public.
- *
- * A refresh answers when it is done: geocoding at Nominatim's one request a
- * second makes a cold refresh slow, which is acceptable for an admin pressing
- * a button and not for anything a visitor waits on.
- */
 export const adminIngestRoutes: FastifyPluginAsyncZod<Options> = async (
   app,
   { db, ingest: deps, notifyMail, sources: registry },
 ) => {
   const guard = requireRole(ROLES.admin);
-  /*
-   * A refresh can outlast the server's 180 s `connectionTimeout`: sources run one after
-   * another, each fetch may take 15 s, and the geocoder asks once a second. Its socket waits
-   * as long as it takes. (`inject()` has no socket.)
-   */
   const unbounded = async (req: FastifyRequest) => {
     if (req.raw.socket instanceof Socket) req.raw.socket.setTimeout(0);
   };
-  /*
-   * From the error plugin: an IngestError answers its code's status in this body. No 403: the
-   * guard's own 403 body is the library's, and a declared status encodes every reply on it
-   * (ADAPTER_NOT_ALLOWED's 403 goes out unchecked).
-   */
   const refused = { 400: errorBodySchema, 404: errorBodySchema, 409: errorBodySchema };
 
   const toDto = (s: typeof eventSource.$inferSelect): EventSourceDto => ({
@@ -169,8 +146,6 @@ export const adminIngestRoutes: FastifyPluginAsyncZod<Options> = async (
     async (req) => refreshSource(db, req.params.id, deps, registry),
   );
 
-  // One after another, not in parallel: the geocoder's rate limit is shared,
-  // and a failing source must not stop the rest.
   app.post(
     "/admin/sources/refresh-all",
     { onRequest: unbounded, preValidation: guard, schema: { response: { 200: refreshAllSchema } } },
@@ -209,7 +184,6 @@ export const adminIngestRoutes: FastifyPluginAsyncZod<Options> = async (
     },
     async (req) => {
       const result = acceptStaged(db, req.body.ids, deps.now(), registry);
-      // New inbox rows also go out as mail, after this response.
       if (result.notified > 0) notifyMail.kick();
       return result;
     },

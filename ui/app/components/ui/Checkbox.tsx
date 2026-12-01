@@ -4,15 +4,10 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "~/lib/utils";
 
 export interface CheckboxProps extends Omit<ComponentProps<typeof BaseCheckbox.Root>, "className" | "children"> {
-  /** A visible label; without one, pass an `aria-label` (a table row's tick). */
   label?: ReactNode;
   className?: string;
 }
 
-/**
- * A tick box a form or a list collects. The box's border is the faint ink, not
- * the hairline: an empty box must stay visible against the surface.
- */
 export function Checkbox({ label, className, ...props }: CheckboxProps) {
   const box = (
     <BaseCheckbox.Root

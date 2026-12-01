@@ -1,4 +1,3 @@
-# public-resource-map. Build context is the repo root (..).
 services:
   prm-api:
     build:
@@ -20,13 +19,6 @@ services:
       timeout: 3s
       start_period: 10s
 
-  # Migrations only. The compiled migrator ships in the API image, so this
-  # builds the same `prod` stage as `prm-api`: both tags name one image and the
-  # migration costs no extra disk. Only `npm run db:migrate` needs tsx, and that
-  # stays a development command.
-  #
-  # `profiles` keeps it out of `compose up`: it is invoked explicitly by the
-  # deploy with `compose run --rm prm-migrate`, never started as a service.
   prm-migrate:
     profiles: ["tools"]
     build:

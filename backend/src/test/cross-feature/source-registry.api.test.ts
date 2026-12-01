@@ -10,27 +10,21 @@ const DAY = 86_400_000;
 const at = (ms: number) => new Date(Date.now() + ms).toISOString();
 const TM = "Timișoara";
 
-/** The registry with some publishers' reuse changed: the code change an admin's flip is. */
 const withReuse = (flips: Partial<Record<SourceId, Reuse>>): SourceRegistry =>
   SOURCES.map((s) => ({ ...s, reuse: flips[s.id] ?? s.reuse }));
 
-/** Filarmonica's terms unsettled: published and credited all the same. iaBilet forbidden, as it is. */
 const PENDING = withReuse({ "filarmonica-banatul": "permission-pending" });
-/** And then the theatre objects: its rows must leave, including ones already published. */
 const THEATRE_OBJECTS = withReuse({
   "filarmonica-banatul": "permission-pending",
   "teatrul-national-timisoara": "forbidden",
 });
 
-// The registry decides what the public sees, at read time: nothing is deleted, so a flip back
-// brings the rows back. Every app here reads the same database.
 describe("the source registry on the public API", () => {
   let t: TestApp;
   let other: FastifyInstance | null = null;
   let app: FastifyInstance;
   let cookie: string;
 
-  /** Serve the same database under another registry. */
   async function serve(sources: SourceRegistry) {
     await other?.close();
     other = (await buildApp(t.context.config, { db: { db: t.db, sqlite: t.sqlite }, ward: null, sources })).app;
@@ -44,7 +38,6 @@ describe("the source registry on the public API", () => {
     t.db
       .insert(place)
       .values([
-        // An OSM library, and two venues ingestion made: one from iaBilet's events, one from the theatre's.
         {
           id: "library",
           name: "Biblioteca",
@@ -74,7 +67,6 @@ describe("the source registry on the public API", () => {
           lat: 45.752,
           lng: 21.222,
         },
-        // A venue both iaBilet's and the Filarmonica's events point at.
         {
           id: "mixed-venue",
           name: "Sala Capitol",
@@ -127,7 +119,6 @@ describe("the source registry on the public API", () => {
       .insert(event)
       .values([
         ...published.map(([id, placeId]) => ({ id, placeId, title: id, category: "concert", startDate: at(DAY) })),
-        // Seeded, or made by hand: no source row published it.
         { id: "seeded", placeId: "library", title: "seeded", category: "community", startDate: at(DAY) },
         { id: "ia-past", placeId: "library", title: "ia-past", category: "concert", startDate: at(-2 * DAY) },
       ])
@@ -208,7 +199,6 @@ describe("the source registry on the public API", () => {
   it("never publishes a forbidden source's row, nor a venue only it made", async () => {
     const places = await placesById();
     expect(places.has("ia-venue")).toBe(false);
-    // The pin counts the concert and the seeded event, not iaBilet's.
     expect(places.get("library")?.upcomingEventCount).toBe(2);
     expect((await get("/api/places/ia-venue")).status).toBe(404);
     expect((await get("/api/places/ia-venue/events")).status).toBe(404);
@@ -236,7 +226,6 @@ describe("the source registry on the public API", () => {
     await serve(PENDING);
     expect((await whatsOn()).get("play")).toBe("teatrul-national-timisoara");
     expect((await placesById()).get("tntm-venue")?.credits).toEqual(["teatrul-national-timisoara"]);
-    // Nothing was deleted on the way.
     expect(t.db.select().from(event).all()).toHaveLength(8);
   });
 

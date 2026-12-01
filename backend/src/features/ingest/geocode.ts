@@ -4,26 +4,16 @@ import { geocodeCache } from "../../db/schema.js";
 import type { CityConfig } from "../osm/index.js";
 import { normalizeAddress } from "./match.js";
 
-/**
- * Geocoding, only as the fallback for a venue no place matched (decisions.md →
- * Geocoding). Public Nominatim within its policy: one request a second, an
- * identifying User-Agent, never on user traffic (a refresh is admin-triggered),
- * and every address asked at most once, ever, through `geocode_cache`.
- */
-
 export interface GeocodeHit {
   lat: number;
   lng: number;
   importance: number | null;
-  /** Nominatim's `addresstype`, e.g. `building`, `road`, `city`. */
   granularity: string | null;
   raw: unknown;
 }
 
-/** The provider: one query in, the best hit or none out. */
 export type GeocodeProvider = (query: string, city: CityConfig) => Promise<GeocodeHit | null>;
 
-/** Areas, not points: a pin at a city's or district's centroid is wrong, not approximate. */
 const TOO_COARSE = new Set([
   "country",
   "state",
@@ -42,10 +32,8 @@ const TOO_COARSE = new Set([
   "postcode",
   "administrative",
 ]);
-/** Nominatim's 0–1 importance; starts permissive, to be tuned on real data. */
 const MIN_IMPORTANCE = 0;
 
-/** Why a hit may not become a live pin, or null when it may (decisions.md's three checks). */
 export function rejectReason(hit: GeocodeHit, city: CityConfig): string | null {
   const { south, west, north, east } = city.bbox;
   if (hit.lat < south || hit.lat > north || hit.lng < west || hit.lng > east) {
@@ -56,11 +44,6 @@ export function rejectReason(hit: GeocodeHit, city: CityConfig): string | null {
   return null;
 }
 
-/**
- * Coordinates for an address, or null for manual pinning. A miss or a rejected
- * hit is cached too (as null coordinates), so a bad address is not re-asked on
- * every refresh.
- */
 export async function geocodeAddress(
   db: DB,
   provider: GeocodeProvider,
@@ -88,11 +71,6 @@ export async function geocodeAddress(
   return usable ? { lat: usable.lat, lng: usable.lng } : null;
 }
 
-/**
- * Public Nominatim, at most one request a second however many callers queue.
- * Returns null without a User-Agent: the policy requires an identifying one,
- * so with none configured every unmatched venue goes to manual pinning.
- */
 export function nominatimProvider(opts: {
   userAgent: string | undefined;
   fetchImpl?: typeof fetch;
@@ -117,8 +95,6 @@ export function nominatimProvider(opts: {
         viewbox: `${west},${north},${east},${south}`,
         bounded: "1",
       }).toString();
-      // The spacing is measured between requests leaving, so it is taken
-      // right before the fetch.
       const wait = next - Date.now();
       if (wait > 0) await new Promise((r) => setTimeout(r, wait));
       next = Date.now() + interval;

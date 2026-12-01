@@ -1,9 +1,6 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
 
-/** Light, Dark and System, kept on the device, light on a first visit (base-ui rule 14). */
-
-// The suite can run in a forced theme (fixtures.ts); this spec tests the choosing, so it runs unforced.
 test.skip(Boolean(process.env.PRM_E2E_THEME), "the suite runs in a forced theme");
 
 const html = (page: Page) => page.locator("html");
@@ -34,7 +31,6 @@ test.describe("with the operating system in dark mode", () => {
     await choose(page, "Dark");
     await expect(html(page)).toHaveAttribute("data-theme", "dark");
     await expect.poll(() => html(page).evaluate((el) => getComputedStyle(el).colorScheme)).toBe("dark");
-    // The map follows: without a CARTO key the standard tiles are filtered, inverted in dark.
     await expect.poll(() => tileFilter(page)).not.toBe(light);
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#090b0f");
 

@@ -8,24 +8,16 @@ import { useAppStore, type DrawMode } from "~/stores/appStore";
 import { Segmented } from "~/components/ui/Segmented";
 import { Button } from "~/components/ui/Button";
 
-/** Freehand samples closer than this many pixels add nothing to the shape. */
 const SAMPLE_PX = 3;
-/** Douglas–Peucker tolerance for a freehand stroke, in pixels. */
 const SIMPLIFY_PX = 2;
-/** A polygon click this close to its first corner closes it. */
 const CLOSE_PX = 12;
 
-/**
- * Only a press on the map itself draws, never one on the zoom buttons or the
- * draw bar, which also live inside the map container.
- */
 function onMapSurface(target: EventTarget | null, container: HTMLElement): boolean {
   return target === container || (target instanceof Element && target.closest(".leaflet-pane") !== null);
 }
 
 const toRing = (latlngs: L.LatLng[]): AreaRing => latlngs.map((ll) => [ll.lat, ll.lng]);
 
-/** While drawing, the map holds still: a drag draws, it does not pan. */
 function useLockedMap(map: L.Map, locked: boolean) {
   useEffect(() => {
     if (!locked) return;
@@ -41,11 +33,6 @@ function useLockedMap(map: L.Map, locked: boolean) {
   }, [map, locked]);
 }
 
-/**
- * Freehand: press, drag around the area, release. The stroke is sampled in
- * screen space and simplified with Leaflet's own Douglas–Peucker, so a slow
- * wobbly hand does not become a thousand-vertex ring.
- */
 function useFreehand(map: L.Map, active: boolean, onDone: (ring: AreaRing) => void) {
   const doneRef = useRef(onDone);
   useEffect(() => {
@@ -71,7 +58,6 @@ function useFreehand(map: L.Map, active: boolean, onDone: (ring: AreaRing) => vo
       if (pointerId !== null || e.button !== 0 || !onMapSurface(e.target, container)) return;
       pointerId = e.pointerId;
       try {
-        // Keeps the stroke going when the pointer leaves the map mid-drag.
         container.setPointerCapture(e.pointerId);
       } catch {
         // Not an active pointer (a synthetic event): draw without capture.
@@ -94,8 +80,6 @@ function useFreehand(map: L.Map, active: boolean, onDone: (ring: AreaRing) => vo
       if (e.pointerId !== pointerId) return;
       const simple = L.LineUtil.simplify(points, SIMPLIFY_PX);
       reset();
-      // A tap or a short scratch is not an area; stay in the mode and let the
-      // user try again.
       if (simple.length >= MIN_AREA_VERTICES) {
         doneRef.current(toRing(simple.map((p) => map.containerPointToLatLng(p))));
       }
@@ -118,11 +102,6 @@ function useFreehand(map: L.Map, active: boolean, onDone: (ring: AreaRing) => vo
   }, [map, active]);
 }
 
-/**
- * Polygon: tap the corners; tap the first corner again, or press Done, to
- * close. Returns the corner count (Done needs three), an undo for the last
- * corner, and a finish for the Done button.
- */
 function usePolygon(map: L.Map, active: boolean, onDone: (ring: AreaRing) => void) {
   const doneRef = useRef(onDone);
   useEffect(() => {
@@ -150,7 +129,6 @@ function usePolygon(map: L.Map, active: boolean, onDone: (ring: AreaRing) => voi
       corners.clearLayers();
       vertices.forEach((ll, i) =>
         L.circleMarker(ll, {
-          // The first corner is larger: it is also the way to close the shape.
           radius: i === 0 ? 6 : 4,
           className: "cm-area-corner",
           interactive: false,
@@ -205,7 +183,6 @@ function usePolygon(map: L.Map, active: boolean, onDone: (ring: AreaRing) => voi
   };
 }
 
-/** The bar shown while drawing: what to do, which tool, and the ways out. */
 function DrawBar({
   mode,
   corners,
@@ -221,8 +198,6 @@ function DrawBar({
   const setDrawMode = useAppStore((s) => s.setDrawMode);
   const ref = useRef<HTMLDivElement>(null);
 
-  // The bar lives inside the map container: without this, pressing Done would
-  // also land on the map as a polygon corner.
   useEffect(() => {
     if (!ref.current) return;
     L.DomEvent.disableClickPropagation(ref.current);
@@ -231,7 +206,6 @@ function DrawBar({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      // An Esc that a control already used (a popup closing) isn't ours.
       if (e.key === "Escape" && !e.defaultPrevented) setDrawMode(null);
       if (e.key === "Enter" && mode === "polygon") onFinish();
     };
@@ -279,11 +253,6 @@ function DrawBar({
   );
 }
 
-/**
- * Draw-to-filter, mounted inside the map: the drawn area's outline,
- * and while a draw mode is on, the locked map, the tool and its bar. The
- * filtering itself is `inArea` over places the page already has.
- */
 export function AreaDraw() {
   const map = useMap();
   const area = useAppStore((s) => s.area);

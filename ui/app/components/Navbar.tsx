@@ -34,23 +34,12 @@ function TopLink({ to, children }: { to: string; children: React.ReactNode }) {
   );
 }
 
-/**
- * This page, as the login page's `next`: signing in or registering from the
- * navbar comes back where it started, not to the map (the TP-05 walk).
- * A browser path, because a "Sign in with Ward" round trip returns to it too.
- * The auth pages themselves are not a place to come back to.
- */
 function useReturnHere(): string | undefined {
   const { pathname, search } = useLocation();
   if (/^\/(login|register)\/?$/.test(pathname)) return undefined;
   return browserPath(pathname, search);
 }
 
-/**
- * The account menu: prm's own login, register and settings pages, and a
- * sign-out that ends prm's session (settings also offers ending the Ward
- * session a Ward sign-in began).
- */
 function ProfileMenu() {
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -122,10 +111,6 @@ function BottomTab({ to, icon: Icon, label }: { to: string; icon: React.ElementT
   );
 }
 
-/**
- * The phone's navigation: four labelled tabs, under the sheet and never hidden
- * by it. In the page's flow, so the page above it ends where it begins.
- */
 export function TabBar() {
   const { t } = useI18n();
   return (
@@ -156,7 +141,6 @@ export function Navbar() {
     hydrateCity();
   }, [hydrateCity]);
 
-  // A favourite asked for while signed out, finished on the way back.
   usePendingFavorite();
 
   return (
@@ -165,7 +149,6 @@ export function Navbar() {
         to="/"
         className={cn(
           "flex h-11 shrink-0 items-center justify-center gap-2 rounded-md text-field font-semibold tracking-[-0.01em] max-[339px]:hidden md:mr-2 md:h-auto",
-          // Signed in, the bell takes the mark's place on a phone; the Map tab leads home.
           authed && "max-[419px]:hidden",
         )}
       >

@@ -6,22 +6,10 @@ import type { DB } from "../../db/index.js";
 import { event, place, stagedEvent } from "../../db/schema.js";
 import { OVERPASS_TAG_FILTERS, mapTagsToCategory, type OsmTags } from "./categories.js";
 
-// ---------------------------------------------------------------------------
-// City registry — city is CONFIG, not hardcoded logic. Add a city here (key +
-// display name + bounding box) to make it syncable. Bboxes are [S, W, N, E].
-// ---------------------------------------------------------------------------
 export interface CityConfig {
   key: string;
   name: string;
-  /**
-   * The city's OSM administrative boundary (a relation). The OSM sync queries
-   * inside it, so a neighbouring town's town hall is not this city's.
-   */
   osmRelation: number;
-  /**
-   * A box around the city: the cheap "is this point plausibly here" check for
-   * geocoding and manual pins. Not the sync's extent any more.
-   */
   bbox: { south: number; west: number; north: number; east: number };
 }
 
@@ -40,7 +28,6 @@ export const CITIES: Record<string, CityConfig> = {
   },
 };
 
-/** Lowercase + strip diacritics, so "Timișoara"/"timisoara"/"TIMISOARA" all resolve. */
 function normalizeKey(input: string): string {
   return input
     .trim()
@@ -49,7 +36,6 @@ function normalizeKey(input: string): string {
     .replace(/[\u0300-\u036f]/g, "");
 }
 
-/** Resolve a city key or display name to its config, or null if unknown. */
 export function resolveCity(input: string): CityConfig | null {
   const norm = normalizeKey(input);
   if (CITIES[norm]) return CITIES[norm];
@@ -59,27 +45,11 @@ export function resolveCity(input: string): CityConfig | null {
   return null;
 }
 
-// ---------------------------------------------------------------------------
-// Overpass query
-// ---------------------------------------------------------------------------
-// Overpass derives an area from a relation as its id plus this offset.
 const OVERPASS_RELATION_AREA = 3_600_000_000;
 
-/** How long Overpass may run the query (`[timeout:…]`), in seconds. */
 const OVERPASS_QUERY_TIMEOUT_S = 90;
-/**
- * How long the HTTP call may take before we give up: a little above the
- * query's own limit, so a slow answer still arrives but a hung socket does not
- * hold an admin request open forever.
- */
 export const OVERPASS_HTTP_TIMEOUT_MS = 100_000;
 
-/**
- * Every place the category map knows, inside the city's administrative
- * boundary. Decided 2026-10-04 (decisions.md → OSM resource ingestion): the
- * old bounding box took in neighbouring towns, so Giroc's town hall was
- * Timișoara's and Bragadiru's was București's.
- */
 export function buildOverpassQuery(city: Pick<CityConfig, "osmRelation">): string {
   const area = `area(id:${OVERPASS_RELATION_AREA + city.osmRelation})->.city;`;
   const clauses = OVERPASS_TAG_FILTERS.flatMap((filter) => [
@@ -90,11 +60,6 @@ export function buildOverpassQuery(city: Pick<CityConfig, "osmRelation">): strin
   return `[out:json][timeout:${OVERPASS_QUERY_TIMEOUT_S}];\n${area}\n(\n${clauses}\n);\nout center tags;`;
 }
 
-// ---------------------------------------------------------------------------
-// Overpass fetch seam — the ONE network call. Tests stub this by injecting a
-// `fetchOverpass` into `syncOsmForCity`, feeding a fixture Overpass JSON so the
-// sync logic runs deterministically offline (never hits the real API).
-// ---------------------------------------------------------------------------
 export interface OverpassElement {
   type: "node" | "way" | "relation";
   id: number;
@@ -109,10 +74,8 @@ export interface OverpassResponse {
   elements: OverpassElement[];
 }
 
-/** `signal` aborts the request; a fetcher must honour it. */
 export type OverpassFetcher = (query: string, signal?: AbortSignal) => Promise<OverpassResponse>;
 
-/** An `OverpassFetcher` asking `url` (`config.overpassUrl`). */
 export const overpassFetcher =
   (url: string): OverpassFetcher =>
   async (query, signal = AbortSignal.timeout(OVERPASS_HTTP_TIMEOUT_MS)) => {
@@ -131,19 +94,11 @@ export const overpassFetcher =
     return (await res.json()) as OverpassResponse;
   };
 
-// ---------------------------------------------------------------------------
-// Geometry — polygons/ways/relations land at their centroid.
-// ---------------------------------------------------------------------------
 export interface LatLng {
   lat: number;
   lng: number;
 }
 
-/**
- * Centroid of a ring of points. Uses the area-weighted polygon-centroid formula
- * for 3+ points; falls back to the arithmetic mean for a degenerate ring (zero
- * area — collinear points) and for 1–2 points. x = lng, y = lat.
- */
 export function centroid(points: LatLng[]): LatLng {
   if (points.length === 0) throw new Error("centroid: empty point list");
   if (points.length === 1) return points[0];
@@ -171,7 +126,6 @@ export function centroid(points: LatLng[]): LatLng {
   return { lng: cx / (6 * area), lat: cy / (6 * area) };
 }
 
-/** Extract a single coordinate for any element: node point, `center`, or centroid of `geometry`. */
 export function elementCoords(el: OverpassElement): LatLng | null {
   if (typeof el.lat === "number" && typeof el.lon === "number") {
     return { lat: el.lat, lng: el.lon };
@@ -212,11 +166,6 @@ export interface NormalizeResult {
   skippedNoGeometry: number;
 }
 
-/**
- * Turn raw Overpass elements into place-insert rows. Drops un-named features
- * (nameless pin = noise) and features Overpass returned without a resolvable
- * point; KEEPS un-addressed features (address is nullable). Pure + testable.
- */
 export function elementsToPlaces(elements: OverpassElement[], cityName: string): NormalizeResult {
   const places: OsmPlaceInput[] = [];
   let skippedUnnamed = 0;
@@ -253,18 +202,10 @@ export function elementsToPlaces(elements: OverpassElement[], cityName: string):
   return { places, skippedUnnamed, skippedNoGeometry };
 }
 
-// ---------------------------------------------------------------------------
-// Upsert — touches `source:osm` rows ONLY (matched on osmType+osmId+source),
-// so `source:event-venue` places never match. Manual pins are also guarded
-// explicitly (never clobbered). Runs infrequently (admin-triggered) so a
-// per-row select+insert/update is fine and keeps the "don't clobber" rule
-// obvious.
-// ---------------------------------------------------------------------------
 export interface UpsertResult {
   inserted: number;
   updated: number;
   skippedProtected: number;
-  /** Retired places this sync found in OSM again, and listed again. */
   unretired: number;
 }
 
@@ -319,32 +260,14 @@ export async function upsertOsmPlaces(db: DB, places: OsmPlaceInput[]): Promise<
   return { inserted, updated, skippedProtected, unretired };
 }
 
-// ---------------------------------------------------------------------------
-// Retirement — a place OSM no longer has leaves the map, softly.
-// ---------------------------------------------------------------------------
-
-/**
- * The safety valve: a sync that would retire more than this share of a city's
- * listed OSM places retires nothing. Real closures arrive a few at a time
- * between syncs, while a truncated or failed Overpass answer drops far more,
- * and it must not empty a city.
- */
 export const RETIRE_MAX_SHARE = 0.1;
 
 export interface RetireResult {
   retired: number;
-  /** Non-zero when the valve held: how many places this answer would have retired. */
   retirementHeld: number;
-  /** Upcoming events at newly retired places, sent back to the admin review queue. */
   eventsToReview: number;
 }
 
-/**
- * Retire the city's listed `source:osm` places that this sync's answer did
- * not contain. Never an event venue, never a manual pin. The row stays, with
- * its favourites and past events; `retired_at` hides it from every public
- * read (decisions.md → OSM resource ingestion).
- */
 export async function retireMissingPlaces(
   db: DB,
   cityName: string,
@@ -368,12 +291,6 @@ export async function retireMissingPlaces(
   return { retired: ids.length, retirementHeld: 0, eventsToReview: await reviewEventsAt(db, ids, now) };
 }
 
-/**
- * Upcoming (or running) live events at places that just retired go back to the
- * admin as `changed`, with no place: the admin picks a new one or drops a pin,
- * and accepting moves the event there. Only an ingested event has a staged row
- * to review; one created by hand stays where it is, hidden with its place.
- */
 async function reviewEventsAt(db: DB, placeIds: string[], now: string): Promise<number> {
   const upcoming = db
     .select({ id: event.id, placeName: place.name })
@@ -416,17 +333,11 @@ async function reviewEventsAt(db: DB, placeIds: string[], now: string): Promise<
   return sent;
 }
 
-// ---------------------------------------------------------------------------
-// Orchestrator — build query → fetch (stubbable) → normalize → upsert → retire.
-// ---------------------------------------------------------------------------
 export interface SyncDeps {
-  /** `overpassFetcher(config.overpassUrl)`; tests pass a stub. */
   fetchOverpass: OverpassFetcher;
-  /** Overrides `OVERPASS_HTTP_TIMEOUT_MS`; tests use a few milliseconds. */
   timeoutMs?: number;
 }
 
-/** Overpass did not answer in time. Nothing was written. */
 export class OverpassTimeoutError extends ApiError {
   constructor(city: string, timeoutMs: number) {
     super(
@@ -438,7 +349,6 @@ export class OverpassTimeoutError extends ApiError {
   }
 }
 
-/** A second sync of a city while the first is still running. */
 export class SyncInProgressError extends ApiError {
   constructor(city: string) {
     super("SYNC_IN_PROGRESS", `An OSM sync of ${city} is already running. Wait for it to finish.`);
@@ -446,12 +356,6 @@ export class SyncInProgressError extends ApiError {
   }
 }
 
-/**
- * Cities with a sync running in this process. Two syncs of one city at once
- * would race on the place table's unique OSM key and fail halfway;
- * the second is refused instead. One process serves prm, so in-process is
- * enough. The check and the add happen in one tick, so nothing slips between.
- */
 const syncing = new Set<string>();
 
 export async function syncOsmForCity(db: DB, city: CityConfig, deps: SyncDeps): Promise<OsmSyncResult> {

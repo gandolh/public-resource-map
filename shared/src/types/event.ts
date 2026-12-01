@@ -37,10 +37,6 @@ export const eventSchema = z.object({
   currency: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
-  /**
-   * The registry source (`sources.ts`) the event was ingested from, for its credit; null for an
-   * event no source row published (seeded, or made by hand).
-   */
   credit: sourceIdSchema.nullable(),
 });
 

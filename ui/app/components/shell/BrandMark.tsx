@@ -1,8 +1,3 @@
-/**
- * The mark is a pin cut out of a filled square — the two things the product is,
- * a map and a public register, in one shape. Authored rather than borrowed so
- * it matches the icon set's stroke and grid.
- */
 export function BrandMark({ size = 22 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">

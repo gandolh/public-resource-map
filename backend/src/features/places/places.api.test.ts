@@ -3,7 +3,6 @@ import { randomUUID } from "node:crypto";
 import { buildTestApp, type TestApp } from "../../test/harness.js";
 import { place } from "../../db/schema.js";
 
-// API integration: real Fastify app + `.inject()` against fresh in-memory SQLite.
 describe("places API (GET /api/places [+ /:id])", () => {
   let t: TestApp;
 
@@ -95,7 +94,6 @@ describe("the places replies go through their schema", () => {
   it("answers a stored value the schema refuses with the fixed 500, not the row", async () => {
     const t = await buildTestApp();
     try {
-      // A category no client knows: the schema's enum refuses to send it.
       t.db
         .insert(place)
         .values({ id: "odd", name: "Odd", category: "spaceport", city: "Timișoara", lat: 45.7, lng: 21.2 })

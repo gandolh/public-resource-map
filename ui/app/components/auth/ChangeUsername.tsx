@@ -5,11 +5,6 @@ import { useI18n } from "~/lib/i18n";
 import { AuthErrorNotice, Field, Notice } from "./fields";
 import { SettingsSection } from "./SettingsSection";
 
-/**
- * Change the username. Favourites and notifications are keyed by the user id, so a rename
- * cuts nothing off. The server refuses a name another account holds or one that looks like
- * it (`AIice` beside `alice`) with the same `username_taken`.
- */
 export function ChangeUsername({ username }: { username: string }) {
   const { t } = useI18n();
   const { renameUser, pending, error, done } = useRenameUser();
@@ -29,7 +24,6 @@ export function ChangeUsername({ username }: { username: string }) {
   return (
     <SettingsSection title={t("settings.usernameTitle")} lead={t("settings.usernameLead")}>
       <form onSubmit={submit} className="space-y-4">
-        {/* Keyed by the name so the field shows the new one after a rename. */}
         <Field
           key={username}
           ref={field}

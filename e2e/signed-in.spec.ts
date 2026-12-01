@@ -1,13 +1,6 @@
 import { test, expect, signIn, seededPlace, SEED } from "./fixtures";
 import { osmKey, seedId } from "../backend/src/db/seed-ids";
 
-/**
- * Signed in, through prm's own accounts (since 2026-10-13; a fake
- * Ward until then). These were TP-05 to TP-07's manual cases once. Each spec
- * registers its own user, except the bell and the followed place, which read
- * the seeded demo user, and the admin, which is seeded.
- */
-
 test("the demo user's bell holds one unread item, and opening it marks it read", async ({ page }) => {
   await signIn(page, "demo");
   await page.goto("");

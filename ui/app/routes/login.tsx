@@ -8,12 +8,6 @@ import { useI18n } from "~/lib/i18n";
 
 export const meta: MetaFunction = () => [{ title: "Autentificare — CivicMap" }];
 
-/**
- * prm's own login page (since 2026-10-13): a username and password
- * checked by prm's server, which works while Ward is down, and "Sign in with
- * Ward" beside it when the server has Ward configured. `?next=` is a browser
- * path inside prm; a favourite asked for while signed out rides along in it.
- */
 export default function LoginRoute() {
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -21,10 +15,8 @@ export default function LoginRoute() {
   const session = useSession();
   const { login, pending, error } = useLogin();
   const ward = useWardSignIn();
-  // A refused Ward sign-in lands here with no `next`, only the place it was started for.
   const next = safeNext(params.get("next") ?? ward.returnTo);
 
-  // Signed in (here, or already): go where the person was heading.
   useEffect(() => {
     if (session.status === "signed_in") void navigate(next.router, { replace: true });
   }, [session.status, navigate, next.router]);

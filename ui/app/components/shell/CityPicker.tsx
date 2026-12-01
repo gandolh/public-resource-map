@@ -4,10 +4,6 @@ import { CITIES } from "~/lib/cities";
 import { useAppStore } from "~/stores/appStore";
 import { DropdownMenu, DropdownMenuItem, DropdownMenuLabel } from "~/components/ui/DropdownMenu";
 
-/**
- * The city is the primary lens — a control in the bar, not a filter buried in a
- * panel. Everything downstream (pins, what's-on, counts) is scoped by it.
- */
 export function CityPicker() {
   const { t } = useI18n();
   const city = useAppStore((s) => s.city);

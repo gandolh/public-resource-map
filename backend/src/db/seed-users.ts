@@ -3,20 +3,6 @@ import { loadSeedConfig } from "../config.js";
 import { ROLES } from "../plugins/auth/index.js";
 import { fromEnvOrPrompt, openAccounts } from "./accounts-cli.js";
 
-/**
- * `npm run db:seed-users -w backend`: create one local user, from
- *
- *   SEED_USERNAME   the username
- *   SEED_PASSWORD   their password (at least the library's minimum length)
- *   SEED_ROLE       `user` (default) or `admin`
- *
- * or, for whichever is missing, a prompt on the terminal. Nothing comes from a
- * file in the repository. A user that exists is left exactly as it is (no
- * password or role reset), so this is safe on every deploy. People who sign in
- * with Ward need no seeding, and anyone can register on the site; this is for
- * the first admin, and for test users.
- */
-
 const settings = loadSeedConfig();
 const username = await fromEnvOrPrompt(settings.seedUsername, "Username");
 const password = await fromEnvOrPrompt(settings.seedPassword, "Password", { secret: true });

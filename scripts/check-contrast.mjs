@@ -1,6 +1,3 @@
-// Contrast over the built tokens: reads the two raw blocks of ui/app/app.css and checks every text and
-// icon pair in both themes (4.5:1 for text, 3:1 for icons, control edges and the focus ring).
-// Run it with `node scripts/check-contrast.mjs`; it exits 1 when a pair falls short.
 import { readFileSync } from "node:fs";
 
 const css = readFileSync(new URL("../ui/app/app.css", import.meta.url), "utf8");
@@ -35,7 +32,6 @@ for (const [theme, t] of Object.entries(themes)) {
   const text = (label, fg, bg) => pairs.push({ label, fg, bg, min: 4.5 });
   const ui = (label, fg, bg) => pairs.push({ label, fg, bg, min: 3 });
 
-  // surface-3 is a hover and pressed fill: no faint text sits on it.
   for (const bg of ["surface", "surface-2", "bg"]) {
     text(`fg on ${bg}`, c("fg"), c(bg));
     text(`fg-muted on ${bg}`, c("fg-muted"), c(bg));

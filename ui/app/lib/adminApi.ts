@@ -9,12 +9,6 @@ import type {
 } from "@public-resource-map/shared";
 import { ApiRequestError } from "~/lib/api";
 
-/**
- * The admin side of the API. Same origin as the public
- * calls, so prm's session cookie rides along; every route answers 401/403 to
- * anyone whose prm role is not `admin`.
- */
-
 const API_BASE = import.meta.env.VITE_API_URL ?? "/prm-api";
 
 async function send<T>(method: "GET" | "POST" | "PATCH", path: string, body?: unknown): Promise<T> {

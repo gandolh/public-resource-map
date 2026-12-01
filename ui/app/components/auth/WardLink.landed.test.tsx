@@ -3,10 +3,6 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-/**
- * Ward sends a failed re-authentication back to settings as `?ward_error=`. The library's client reads
- * the address once, when it is created, so the address is set before anything is imported.
- */
 vi.hoisted(() => {
   window.history.replaceState(null, "", "/settings?ward_error=ward_account_mismatch");
 });

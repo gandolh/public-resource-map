@@ -10,11 +10,6 @@ interface StateBlockProps {
   tone?: "neutral" | "danger";
 }
 
-/**
- * Empty, zero-results and error all share one shape. Sparse event data is the
- * normal case here, not an edge case, so this is a first-class component that
- * explains *why* something is empty rather than leaving a blank rectangle.
- */
 export function StateBlock({ icon, title, body, action, className, tone = "neutral" }: StateBlockProps) {
   return (
     <div className={cn("flex flex-col items-center px-5 py-8 text-center", className)}>

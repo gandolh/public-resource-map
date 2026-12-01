@@ -1,17 +1,6 @@
 import { eventLenses, placeCategories, type EventLens, type PlaceCategory } from "@public-resource-map/shared";
 import { CITIES } from "./cities";
 
-/**
- * The map's state in its URL, so a copied link opens the same view:
- *
- *   /?city=timisoara&q=muzeu&f=library,park&when=today&map=15/45.75390/21.22570
- *   /places/123?city=timisoara&q=muzeu&f=library,park
- *
- * `city`, `q` (the search) and `f` (the category filters) are the fields the store holds; `when`
- * is the timing lens; `map` (zoom/lat/lng, OpenStreetMap's own order) is there only once the user
- * moved the map. The selected place is the path, as it was; `place=<id>` is accepted as an alias.
- * The drawn area stays out: it is ephemeral by decision.
- */
 export interface MapCamera {
   zoom: number;
   lat: number;
@@ -38,7 +27,6 @@ function parseCamera(value: string | null): MapCamera | undefined {
   return { zoom, lat, lng };
 }
 
-/** What a URL's query asks for. Anything unknown or malformed is dropped, never thrown. */
 export function parseMapSearch(search: string): MapView {
   const params = new URLSearchParams(search);
   const view: MapView = {};
@@ -57,10 +45,6 @@ export function parseMapSearch(search: string): MapView {
   return view;
 }
 
-/**
- * The query for a view, in a fixed order, with `?`, or "" for an empty view. Commas and slashes
- * are left readable: both are legal in a query.
- */
 export function mapSearch(view: MapView): string {
   const parts: string[] = [];
   const put = (key: string, value: string) =>
@@ -73,13 +57,8 @@ export function mapSearch(view: MapView): string {
   return parts.length ? `?${parts.join("&")}` : "";
 }
 
-/** The query keys the map owns; any other (a pending favourite after sign-in) is someone else's. */
 const MAP_KEYS = new Set(["city", "q", "f", "when", "map", "place"]);
 
-/**
- * The query for a view, keeping every parameter of `current` the map does not own, after its own,
- * so writing the view never drops another feature's parameter.
- */
 export function mapSearchKeeping(view: MapView, current: string): string {
   const own = mapSearch(view);
   const foreign = [...new URLSearchParams(current)].filter(([key]) => !MAP_KEYS.has(key));
@@ -88,17 +67,11 @@ export function mapSearchKeeping(view: MapView, current: string): string {
   return own ? `${own}&${rest}` : `?${rest}`;
 }
 
-/** The app-relative path of a view: the place page when one is selected, else the map. */
 export function mapPath(view: MapView): string {
   const { place, ...rest } = view;
   return `${place ? `/places/${encodeURIComponent(place)}` : "/"}${mapSearch(rest)}`;
 }
 
-/**
- * The shareable link to a view. It keeps the app's base path (`/prm/` when deployed, `/` in dev):
- * a link built from the origin alone points at a page the estate doesn't serve. Vite's `BASE_URL`
- * always ends in `/`.
- */
 export function mapShareUrl(
   view: MapView,
   origin: string = window.location.origin,

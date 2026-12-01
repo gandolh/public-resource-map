@@ -16,29 +16,20 @@ import { subjectOf } from "../../plugins/auth/index.js";
 import { pastAt, rowToEvent } from "../events/index.js";
 import { eventCredits, eventPublished, placePublished, publicationOf, type Publication } from "../sources/index.js";
 
-/** What this feature takes from the app's context. */
 export interface Options {
   db: DB;
   sources: SourceRegistry;
 }
 
-/** A page of past events, each with its place. */
 const archiveSchema = {
   querystring: archiveQuerySchema,
   response: { 200: pageOf(whatsOnItemSchema), 400: errorBodySchema },
 };
 
-/**
- * The archive: events that happened, newest first. Past events are
- * kept rather than deleted (decisions.md → event horizon), and each row still
- * links to its place. The citywide list is public; "mine" (events you saved,
- * and events at places you follow) is yours alone.
- */
 export const archiveRoutes: FastifyPluginAsyncZod<Options> = async (app, { db, sources }) => {
   const ended = sql`coalesce(${event.endDate}, ${event.startDate})`;
 
   async function page(conditions: SQL[], q: ArchiveQuery, publication: Publication) {
-    // A forbidden source's events are held back here too, "mine" included.
     const where = sql.join(
       [...conditions, eventPublished(db, publication), placePublished(db, publication)].filter(
         (c): c is SQL => c !== undefined,
@@ -77,7 +68,6 @@ export const archiveRoutes: FastifyPluginAsyncZod<Options> = async (app, { db, s
         address: r.place.address,
         city: r.place.city,
         coordinates: { lat: r.place.lat, lng: r.place.lng },
-        // Only "mine" can hold a retired place; it shows as no longer listed.
         ...(r.place.retiredAt ? { listed: false } : {}),
       },
     }));
@@ -91,17 +81,14 @@ export const archiveRoutes: FastifyPluginAsyncZod<Options> = async (app, { db, s
 
   app.get("/archive", { schema: archiveSchema }, async (req) => {
     const q = req.query;
-    // Public: a retired place's past events go with it.
     const conditions = [pastAt(new Date().toISOString()), isNull(place.retiredAt), ...categoryFilter(q)];
     if (q.city) conditions.push(eq(place.city, q.city));
     return page(conditions, q, publicationOf(db, sources));
   });
 
-  // Signed-in only: not on the public allowlist (`plugins/auth/index.ts`).
   app.get("/archive/mine", { schema: archiveSchema }, async (req) => {
     const q = req.query;
     const subject = subjectOf(req);
-    // What you saved, and what happened at places you follow.
     const saved = db
       .select({ id: favoriteEvent.eventId })
       .from(favoriteEvent)

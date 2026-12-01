@@ -3,8 +3,6 @@ import { randomUUID } from "node:crypto";
 import { buildTestApp, type TestApp } from "../../test/harness.js";
 import { eventSource, place, stagedEvent } from "../../db/schema.js";
 
-/** Favourites, the new-events trigger at accept, and the inbox. */
-
 let t: TestApp;
 let museum: string;
 let park: string;
@@ -24,7 +22,6 @@ afterEach(async () => {
   await t.close();
 });
 
-/** A signed-in local user: `cookie`, and `id`, the key their rows carry. */
 const signIn = (role: "user" | "admin" = "user") => t.signIn(role);
 
 async function call(cookie: string | null, method: "GET" | "POST" | "DELETE", url: string, payload?: unknown) {
@@ -33,7 +30,6 @@ async function call(cookie: string | null, method: "GET" | "POST" | "DELETE", ur
   return { status: res.statusCode, body: res.body ? (JSON.parse(res.body) as any) : null };
 }
 
-/** Stage `n` events at a place and accept them in one call, as an admin would. */
 async function publish(placeId: string, titles: string[]) {
   const source = t.db
     .insert(eventSource)
@@ -111,7 +107,6 @@ describe("the new-events trigger at accept", () => {
       "Vernisaj",
     ]);
 
-    // Someone who follows another place hears nothing.
     expect((await call(other.cookie, "GET", "/api/notifications")).body).toEqual({ unread: 0, data: [] });
   });
 

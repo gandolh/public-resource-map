@@ -1,11 +1,9 @@
 import type { Coordinates, Place } from "@public-resource-map/shared";
 
 export interface PlaceCluster {
-  /** Stable across renders at the same zoom so Leaflet can reuse markers. */
   id: string;
   center: Coordinates;
   places: Place[];
-  /** Upcoming events across the whole cluster — event presence must survive clustering. */
   eventCount: number;
 }
 
@@ -14,17 +12,6 @@ export interface Point {
   y: number;
 }
 
-/**
- * Grid clustering in screen space, not in degrees: two pins overlap because
- * they are close *on screen*, and a fixed-degree grid gets that wrong at every
- * zoom but one.
- *
- * Clustering is a day-one legibility requirement rather than a performance
- * optimisation — a city's worth of OSM pins at city zoom is an unreadable mat
- * of dots. Hand-rolled because the job is one pass over a few hundred already
- * loaded points; a clustering plugin would be a dependency, a Leaflet-version
- * risk and a second styling system for the sake of thirty lines.
- */
 export function clusterPlaces(places: Place[], project: (coords: Coordinates) => Point, cellPx = 72): PlaceCluster[] {
   const cells = new Map<string, Place[]>();
 

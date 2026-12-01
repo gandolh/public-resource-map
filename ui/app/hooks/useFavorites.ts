@@ -15,7 +15,6 @@ export function useFavorites() {
   return useQuery({ queryKey: FAVORITES, queryFn: meApi.favorites, enabled: signedIn });
 }
 
-/** Star or unstar, shown at once and rolled back if the server says no. */
 export function useToggleFavorite() {
   const client = useQueryClient();
   return useMutation({
@@ -37,7 +36,6 @@ export function useToggleFavorite() {
   });
 }
 
-/** The inbox, checked once a minute while signed in. */
 export function useInbox() {
   const signedIn = useSignedIn();
   return useQuery({ queryKey: INBOX, queryFn: meApi.inbox, enabled: signedIn, refetchInterval: 60_000 });
@@ -51,16 +49,8 @@ export function useMarkAllRead() {
   });
 }
 
-/** The query parameter a signed-out star click carries through sign-in. */
 export const PENDING_FAVORITE = "favorite";
 
-/**
- * Finish the favourite somebody asked for before signing in (decisions.md:
- * favourite-while-logged-out = contextual sign-in, then complete the
- * favourite). The star sends them to the login page with
- * `?favorite=place:<id>` in its `next`; when they come back signed in, this
- * adds it and takes the parameter off the URL.
- */
 export function usePendingFavorite() {
   const signedIn = useSignedIn();
   const [params, setParams] = useSearchParams();

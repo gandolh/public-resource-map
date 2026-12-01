@@ -7,12 +7,6 @@ import { SOURCES, type SourceRegistry } from "@public-resource-map/shared";
 import type { AdapterRow, SourceAdapter } from "./adapters.js";
 import type { GeocodeProvider } from "./geocode.js";
 
-/**
- * The event ingestion pipeline — the ingestion pipeline end to end through its admin API, with an
- * injected adapter, geocoder and clock: nothing here reaches a real source or
- * Nominatim.
- */
-
 const TM = "Timișoara";
 let t: TestApp;
 let feed: AdapterRow[];
@@ -20,7 +14,6 @@ let failNext: Error | null;
 let clock: Date;
 let geocodes: string[];
 
-/** The real registry, with one publisher moved to the tests' feed host. */
 const registry: SourceRegistry = SOURCES.map((s) =>
   s.id === "filarmonica-banatul" ? { ...s, host: "example.ro" } : s,
 );
@@ -37,10 +30,8 @@ const fakeAdapter: SourceAdapter = {
     return structuredClone(feed);
   },
 };
-/** Reads iaBilet, which the registry forbids: development only. */
 const restrictedAdapter: SourceAdapter = { ...fakeAdapter, sources: ["iabilet"] };
 
-/** Club Daos geocodes inside Timișoara; anything else is a miss. */
 const geocoder: GeocodeProvider = async (query) => {
   geocodes.push(query);
   return query.includes("Daos") ? { lat: 45.75, lng: 21.23, importance: 0.2, granularity: "building", raw: {} } : null;
@@ -221,8 +212,7 @@ describe("a refresh stages a diff and publishes nothing", () => {
     const id = await addSource();
     feed = [
       listing(),
-      listing(), // the same UID twice in one feed
-      // Dated from today: the last check reads the public, upcoming-only list.
+      listing(),
       listing({
         externalId: "uid-muzeu",
         title: "Tur ghidat",
@@ -230,7 +220,7 @@ describe("a refresh stages a diff and publishes nothing", () => {
         startDate: new Date(Date.now() + 30 * 86_400_000).toISOString(),
       }),
       listing({ externalId: "uid-daos", title: "Seară rock", venue: "Club Daos", address: "Str. Daos 1" }),
-      { raw: { externalId: "uid-bad", venue: "x" } }, // no title, no date
+      { raw: { externalId: "uid-bad", venue: "x" } },
       { raw: { externalId: "uid-rrule", title: "Weekly" }, problem: "a recurring event (RRULE)" },
     ];
     const summary = await refresh(id);
@@ -256,7 +246,6 @@ describe("a refresh stages a diff and publishes nothing", () => {
       expect.arrayContaining([expect.stringMatching(/RRULE/), expect.stringMatching(/title/)]),
     );
 
-    // Refreshing the same feed quarantines nothing twice and geocodes nothing twice.
     await refresh(id);
     expect(await staged("needs-attention")).toHaveLength(2);
     expect(geocodes.filter((q) => q.includes("Daos"))).toHaveLength(1);
@@ -268,7 +257,6 @@ describe("accept, reject, resolve", () => {
     const id = await addSource();
     feed = [
       listing(),
-      // Dated from today: the last check reads the public, upcoming-only list.
       listing({
         externalId: "uid-muzeu",
         title: "Tur ghidat",
@@ -296,10 +284,9 @@ describe("accept, reject, resolve", () => {
 
     expect(liveEvents()).toHaveLength(4);
     const venues = t.db.select().from(place).where(eq(place.source, "event-venue")).all();
-    expect(venues).toHaveLength(1); // both Club Daos nights share one pin
+    expect(venues).toHaveLength(1);
     expect(venues[0]).toMatchObject({ name: "Club Daos", city: TM, isManualPin: false });
 
-    // Live means public.
     const res = await t.app.inject({ method: "GET", url: `/api/places/${museum.id}/events` });
     expect(res.json().data.map((e: { title: string }) => e.title)).toContain("Tur ghidat");
   });
@@ -353,7 +340,7 @@ describe("reconcile on later refreshes", () => {
     const { sourceId, stagedId } = await acceptedListing();
     feed = [listing({ startDate: "2026-10-11T16:00:00.000Z" })];
     expect(await refresh(sourceId)).toMatchObject({ changed: 1 });
-    expect(liveEvents()[0].startDate).toBe("2026-10-10T16:00:00.000Z"); // unchanged until accepted
+    expect(liveEvents()[0].startDate).toBe("2026-10-10T16:00:00.000Z");
     expect((await staged("changed"))[0].id).toBe(stagedId);
     await call("POST", "/api/admin/staged-events/accept", { ids: [stagedId] });
     expect(liveEvents()).toHaveLength(1);
@@ -389,7 +376,6 @@ describe("dedup across sources", () => {
     const b = await addSource("test:b");
     feed = [listing()];
     await refresh(a);
-    // Same title, same Bucharest day, another time and another UID.
     feed = [listing({ externalId: "other-uid", startDate: "2026-10-10T07:00:00.000Z" })];
     expect(await refresh(b)).toMatchObject({ new: 0, duplicates: 1 });
   });
@@ -422,7 +408,6 @@ describe("source health", () => {
 
   it("takes production from the settings: NODE_ENV=production still refuses it", async () => {
     await t.close();
-    // The ingest dependencies from the settings, not the test's `production` flag.
     t = await buildTestApp({
       config: loadConfig({ PUBLIC_ORIGIN: TEST_ORIGIN, NODE_ENV: "production" }),
       ingest: { adapters: { test: fakeAdapter, restricted: restrictedAdapter }, geocoder, now: () => clock },
