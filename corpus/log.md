@@ -984,3 +984,7 @@ The owner asked for the look as well as the words. The brief now also runs impec
 ## [2026-12-01] research | Brief 12: the AI tells in CivicMap's UI text and look
 
 Done. [wiki/ai-tells.md](wiki/ai-tells.md) shows what an unslop pass would change: 33 Change findings for the words (em dashes, colon connectors, "Log in" against "Sign in") and 2 for the look, 5 owner calls. The detector found nothing in `ui/app`. [The todo](todos/unslop-the-ui.md) waits for the owner's go. No code changed.
+
+## [2026-12-11] done | Brief 14: dependency install scripts run only when approved
+
+0114624. house-style 1.7.0: `npm ci` fails on an install script `package.json` has not reviewed. root: approved `better-sqlite3@12.11.1`; denied `@swc/core`, `core-js`, `esbuild`. See [the brief](briefs/done/14-house-style-1-7-0-install-scripts-run-only-when-approved.md).
