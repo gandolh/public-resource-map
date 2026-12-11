@@ -988,3 +988,7 @@ Done. [wiki/ai-tells.md](wiki/ai-tells.md) shows what an unslop pass would chang
 ## [2026-12-11] done | Brief 14: dependency install scripts run only when approved
 
 0114624. house-style 1.7.0: `npm ci` fails on an install script `package.json` has not reviewed. root: approved `better-sqlite3@12.11.1`; denied `@swc/core`, `core-js`, `esbuild`. See [the brief](briefs/done/14-house-style-1-7-0-install-scripts-run-only-when-approved.md).
+
+## [2026-12-11] done | Brief 15: the about page says iaBilet is not used, and why
+
+2966ef9. The old line said an integration may exist in development builds; no adapter ever did. Both languages, the registry's `usedFor` and `DATA_SOURCES.md` now say it isn't used. See [the brief](briefs/done/15-the-about-page-says-iabilet-is-not-used.md).

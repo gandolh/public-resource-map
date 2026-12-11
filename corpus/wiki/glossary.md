@@ -29,7 +29,7 @@ Project-specific terms and jargon. New to the corpus? Read this alongside [overv
 | **Geocoding** | Turning a venue address string into lat/lng. Needed only for event-venue places that don't match an OSM place. |
 | **Primary publisher** | A source that *originates* event info (a museum, a town hall) — vs. an aggregator. We source from these (legally defensible), not from scraping aggregators. |
 | **Adapter** | A per-source parser that fetches + extracts events into our `Event` shape. Discovery order: API → feed (iCal/RSS/JSON-LD) → HTML scrape (last). |
-| **iaBilet (POC-only)** | A Romanian ticketing aggregator. Its ToS forbids reuse → its adapter is proof-of-concept only, disabled in production, blocked on permission. See [decisions.md → Legal posture](decisions.md). |
+| **iaBilet (not used)** | A Romanian ticketing aggregator. Its ToS forbids reuse → no adapter was ever shipped, and none may be until it gives permission (the 2026-06 decision allowed a proof of concept only). See [decisions.md → Legal posture](decisions.md). |
 
 ## Ingestion pipeline
 

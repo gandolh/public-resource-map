@@ -156,6 +156,8 @@ all-caps body text, and cards nested in cards.
    - Keep, once someone confirms the dev adapter exists.
    - State it: `... exists in development builds only.`
    - Recommendation: confirm, then state it.
+   - Answered 2026-12-11 (brief 15): no adapter exists, in development or anywhere else, so the page now says iaBilet
+     is not used and why.
 
 ## Found while reading
 

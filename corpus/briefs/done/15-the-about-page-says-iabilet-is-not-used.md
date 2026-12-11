@@ -56,3 +56,11 @@ All settled, none open.
 ## Owner steps
 
 - Deploy the UI as usual.
+
+## Outcome (2026-12-11)
+
+Built in 2966ef9, Ready for deploy. Both strings and the registry's `usedFor` read as decided; `npm run sources` moved only
+the iaBilet row of `DATA_SOURCES.md`. No test quoted the old text. The glossary's entry claimed an adapter in the
+present tense, so it now says none was shipped. `npm run check` passes. The data page was looked at at 1280x800 light
+and 390x844 dark, both in English (the switch there opens on the browser's language); the Romanian string is one line
+of the same paragraph.

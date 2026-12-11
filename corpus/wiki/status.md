@@ -7,6 +7,8 @@ updated: 2026-11-24
 
 _Last updated: 2026-11-19_
 
+**2026-12-11:** brief 15, [the about page says iaBilet is not used](../briefs/done/15-the-about-page-says-iabilet-is-not-used.md), is built and awaits a deploy, as brief 13 (the unslop pass) does.
+
 **2026-12-01:** the UI text and look were researched for AI tells ([ai-tells](ai-tells.md)): 33 Change findings for the words and 2 for the look, 5 owner calls; nothing changed. The Change rows wait for the owner's go in [the todo](../todos/unslop-the-ui.md).
 
 **2026-11-19:** brief 08, [linking Ward asks for the password, and a username can change](../briefs/done/08-linking-ward-asks-for-the-password-and-a-username-can-change.md), is built and awaits a deploy (`all`): ward-auth 1.1.0 in both vendored copies, Ward link and unlink ask for the password, look-alike usernames are refused, and settings has a Change username form. A follow-up the same day showed a refused Ward re-authentication to Ward-only users, said so when the same name is sent, and kept the place a refused Ward sign-in was heading for.
