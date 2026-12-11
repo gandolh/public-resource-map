@@ -56,5 +56,11 @@
     "@esbuild-kit/core-utils": {
       "esbuild": "^0.25.12"
     }
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true,
+    "@swc/core": false,
+    "core-js": false,
+    "esbuild": false
   }
 }
