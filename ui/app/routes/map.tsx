@@ -30,7 +30,7 @@ import { useIsMobile } from "~/hooks/useIsMobile";
 import { cn } from "~/lib/utils";
 
 export const meta: MetaFunction = () => [
-  { title: "CivicMap — locurile publice din orașul tău" },
+  { title: "CivicMap · locurile publice din orașul tău" },
   {
     name: "description",
     content: "Parcuri, biblioteci, muzee și instituții publice din Timișoara și București, cu ce se întâmplă la ele.",
@@ -69,7 +69,7 @@ function ActiveFilterChips() {
 
   return (
     <div className="flex flex-wrap justify-center gap-1.5">
-      {search.trim() && chip("search", `“${search.trim()}”`, () => setSearch(""))}
+      {search.trim() && chip("search", t("search.chip", { q: search.trim() }), () => setSearch(""))}
       {lens !== "all" && chip("lens", t(`lens.${lens}`), () => setLens("all"))}
       {categories.map((c) => chip(c, t(categoryLabelKey(c)), () => toggleCategory(c)))}
       {area && chip("area", t("area.chip"), clearArea)}

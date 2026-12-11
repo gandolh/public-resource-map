@@ -16,7 +16,7 @@ import { Tab, TabPanel, Tabs, TabsList } from "~/components/ui/Tabs";
 import { StateBlock } from "~/components/ui/StateBlock";
 
 export const meta: MetaFunction = () => [
-  { title: "Arhivă — CivicMap" },
+  { title: "Arhivă · CivicMap" },
   { name: "description", content: "Ce s-a întâmplat la locurile publice din oraș, și unde." },
 ];
 

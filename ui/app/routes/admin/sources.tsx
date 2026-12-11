@@ -9,6 +9,7 @@ import {
   useSetSourceEnabled,
   useSources,
 } from "~/hooks/useAdmin";
+import { inputClass } from "~/components/auth/fields";
 import { useI18n } from "~/lib/i18n";
 import { CITIES } from "~/lib/cities";
 import { Button } from "~/components/ui/Button";
@@ -167,7 +168,7 @@ function SourceRow({ source, onSummary }: { source: EventSourceDto; onSummary: (
         )}
       </td>
       <td className="border-b border-line py-2.5 pr-3 text-fg-muted tnum">
-        {source.lastRunAt ? `${dayMonth(source.lastRunAt)} · ${time(source.lastRunAt)}` : "—"}
+        {source.lastRunAt ? `${dayMonth(source.lastRunAt)} · ${time(source.lastRunAt)}` : t("admin.health.never")}
         {source.lastSuccessfulAt && source.lastSuccessfulAt !== source.lastRunAt && (
           <span className="block text-meta">
             {t("admin.lastSuccess", {
@@ -227,7 +228,7 @@ function AddSource() {
     );
   };
 
-  const input = "h-9 w-full rounded-lg border border-line bg-surface px-3 text-control";
+  const input = inputClass;
   return (
     <section className="mt-8">
       {!open ? (

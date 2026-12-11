@@ -158,7 +158,7 @@ export default function ReviewRoute() {
 
       {!isPending && !isError && rows.length > 0 && (
         <>
-          <div className="sticky top-0 z-10 -mx-2 mt-4 flex items-center gap-2 bg-bg/95 px-2 py-2 backdrop-blur-sm">
+          <div className="sticky top-0 z-10 -mx-2 mt-4 flex items-center gap-2 bg-bg px-2 py-2">
             <span className="text-ui text-fg-muted tnum">{t("admin.selected", { n: chosen.length })}</span>
             <Button
               variant="primary"
@@ -265,7 +265,7 @@ function Row({
     ? (row.candidates.find((c) => c.placeId === row.placeId)?.name ?? t("admin.placeChosen"))
     : row.lat !== null
       ? t("admin.newVenue", { name: row.venueName ?? "" })
-      : (row.venueName ?? "—");
+      : (row.venueName ?? t("admin.noVenueName"));
   return (
     <tr className={cn("align-top", selected && "bg-accent-weak/60")}>
       <td className="border-b border-line py-2.5 pl-2">
@@ -406,10 +406,10 @@ function Drawer({
             <dt className="text-fg-muted">{t("admin.col.when")}</dt>
             <dd className="tnum">
               {longDate(row.startDate)}, {time(row.startDate)}
-              {row.endDate && ` – ${time(row.endDate)}`}
+              {row.endDate && ` ${t("admin.until", { time: time(row.endDate) })}`}
             </dd>
             <dt className="text-fg-muted">{t("admin.venue")}</dt>
-            <dd>{row.venueName ?? "—"}</dd>
+            <dd>{row.venueName ?? t("admin.noVenueName")}</dd>
             {row.rawAddress && (
               <>
                 <dt className="text-fg-muted">{t("admin.address")}</dt>

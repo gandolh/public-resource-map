@@ -58,7 +58,7 @@ export default function PlaceRoute() {
   useEffect(() => {
     if (!placeName) return;
     const previous = document.title;
-    const ours = `${placeName} — CivicMap`;
+    const ours = `${placeName} · CivicMap`;
     document.title = ours;
     return () => {
       if (document.title === ours) document.title = previous;

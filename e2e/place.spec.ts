@@ -29,15 +29,15 @@ test("the tab names the place, and leaving it gives the right title back", async
   const place = await seededPlace(request, SEED.places.tmArtMuseum);
 
   await page.goto(`places/${place.id}`);
-  await expect(page).toHaveTitle(`${place.name} — CivicMap`);
+  await expect(page).toHaveTitle(`${place.name} · CivicMap`);
 
   await page.getByRole("button", { name: "Close panel" }).click();
   await expect(page).toHaveTitle(/^CivicMap — /);
 
   await page.goto(`places/${place.id}`);
-  await expect(page).toHaveTitle(`${place.name} — CivicMap`);
+  await expect(page).toHaveTitle(`${place.name} · CivicMap`);
   await page.getByRole("link", { name: "What's on" }).first().click();
-  await expect(page).toHaveTitle("Ce se întâmplă — CivicMap");
+  await expect(page).toHaveTitle("Ce se întâmplă · CivicMap");
 });
 
 test("Escape closes the follow popover first, and the place only on the next press", async ({ page, request }) => {

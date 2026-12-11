@@ -6,7 +6,7 @@ import { useI18n, type Lang } from "~/lib/i18n";
 import { TILE_SOURCE, usingCarto } from "~/lib/map";
 
 export const meta: MetaFunction = () => [
-  { title: "Despre date — CivicMap" },
+  { title: "Despre date · CivicMap" },
   {
     name: "description",
     content: "De unde vin locurile și evenimentele din CivicMap, sub ce licențe, și cum ceri eliminarea unei surse.",

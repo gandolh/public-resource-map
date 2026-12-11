@@ -13,7 +13,7 @@ test("signed out, the archive opens on the city tab, and My past events asks to 
 
   await page.getByRole("tab", { name: "My past events" }).click();
   await expect(page.getByText("Sign in to see your history")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Log in" }).last()).toHaveAttribute("href", /next=%2Fprm%2Farchive/);
+  await expect(page.getByRole("link", { name: "Sign in" }).last()).toHaveAttribute("href", /next=%2Fprm%2Farchive/);
 });
 
 test("the desktop nav and what's on both lead to the archive", async ({ page }) => {

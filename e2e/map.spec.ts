@@ -17,7 +17,7 @@ test("opens on Timișoara with its places on the map", async ({ page }) => {
 
 test("pins and clusters are named for screen readers and keyboards", async ({ page }) => {
   await page.goto("");
-  await expect(page.getByRole("button", { name: /^\d+ places — zoom in to separate them$/ }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /^\d+ places. Zoom in to separate them$/ }).first()).toBeVisible();
   await page.goto(`places/${SEED.places.tmArtMuseum}`);
   await expect(page.getByRole("button", { name: /^Muzeul de Artă · \d+ events?$/ })).toBeVisible();
 });

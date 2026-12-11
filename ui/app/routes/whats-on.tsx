@@ -14,7 +14,7 @@ import { FilterBar } from "~/components/map/FilterBar";
 import { GroupedEventCard } from "~/components/place/EventPlaceRow";
 
 export const meta: MetaFunction = () => [
-  { title: "Ce se întâmplă — CivicMap" },
+  { title: "Ce se întâmplă · CivicMap" },
   { name: "description", content: "Tot ce urmează la locurile publice din oraș." },
 ];
 

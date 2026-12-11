@@ -9,7 +9,7 @@ import { useI18n } from "~/lib/i18n";
 import { browserPath, loginPath } from "~/lib/authApi";
 import { cn } from "~/lib/utils";
 
-export const meta: MetaFunction = () => [{ title: "Admin — CivicMap" }];
+export const meta: MetaFunction = () => [{ title: "Admin · CivicMap" }];
 
 export default function AdminLayout() {
   return (

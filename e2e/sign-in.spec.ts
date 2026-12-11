@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { test, expect } from "./fixtures";
 
-test("Log in and Create account return to the page they were opened on", async ({ page }) => {
+test("Sign in and Create account return to the page they were opened on", async ({ page }) => {
   await page.goto("whats-on?x=1");
   await page.getByRole("button", { name: "Account", exact: true }).click();
-  for (const name of ["Log in", "Create account"]) {
+  for (const name of ["Sign in", "Create account"]) {
     const href = await page.getByRole("menuitem", { name }).getAttribute("href");
     expect(new URL(href!, "http://x").searchParams.get("next")).toBe("/prm/whats-on?x=1");
   }
@@ -13,13 +13,13 @@ test("Log in and Create account return to the page they were opened on", async (
 test("the demo user logs in on prm's login page and lands back where they started", async ({ page }) => {
   await page.goto("whats-on");
   await page.getByRole("button", { name: "Account", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Log in" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Log in" })).toBeVisible();
+  await page.getByRole("menuitem", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in with Ward" })).toHaveCount(0);
 
   await page.getByLabel("Username").fill("e2e-demo");
   await page.getByLabel("Password").fill(process.env.PRM_E2E_PASSWORD!);
-  await page.getByRole("button", { name: "Log in" }).click();
+  await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/prm\/whats-on$/);
   await page.getByRole("button", { name: "Account", exact: true }).click();
   await expect(page.getByText("e2e-demo")).toBeVisible();
@@ -29,7 +29,7 @@ test("a wrong password is refused in prm's words", async ({ page }) => {
   await page.goto("login");
   await page.getByLabel("Username").fill("e2e-demo");
   await page.getByLabel("Password").fill("not the password");
-  await page.getByRole("button", { name: "Log in" }).click();
+  await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("alert")).toHaveText("Wrong username or password.");
 });
 

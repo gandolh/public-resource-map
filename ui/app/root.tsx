@@ -67,12 +67,12 @@ export default function App() {
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const notFound = isRouteErrorResponse(error) && error.status === 404;
-  const title = notFound ? "Pagina nu există" : "Ceva n-a mers";
+  const title = notFound ? "Pagina nu există" : "Pagina nu s-a putut afișa";
   const detail = notFound
     ? "Adresa nu duce nicăieri. Harta orașului e mai jos."
     : isRouteErrorResponse(error)
-      ? error.statusText || "A apărut o eroare neașteptată."
-      : "A apărut o eroare neașteptată.";
+      ? error.statusText || "Reîncarcă pagina sau întoarce-te la hartă."
+      : "Reîncarcă pagina sau întoarce-te la hartă.";
   const stack = import.meta.env.DEV && error instanceof Error ? error.stack : undefined;
 
   return (

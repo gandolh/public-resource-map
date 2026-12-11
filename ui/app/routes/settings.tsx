@@ -17,7 +17,7 @@ import { StateBlock } from "~/components/ui/StateBlock";
 import { browserPath, loginPath } from "~/lib/authApi";
 import { useI18n } from "~/lib/i18n";
 
-export const meta: MetaFunction = () => [{ title: "Setări cont — CivicMap" }];
+export const meta: MetaFunction = () => [{ title: "Setări cont · CivicMap" }];
 
 const MIN_PASSWORD = 8;
 

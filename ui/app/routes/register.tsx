@@ -6,7 +6,7 @@ import { Button } from "~/components/ui/Button";
 import { loginPath, safeNext } from "~/lib/authApi";
 import { useI18n } from "~/lib/i18n";
 
-export const meta: MetaFunction = () => [{ title: "Cont nou — CivicMap" }];
+export const meta: MetaFunction = () => [{ title: "Cont nou · CivicMap" }];
 
 const MIN_PASSWORD = 8;
 

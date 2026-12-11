@@ -20,7 +20,7 @@ test("a freehand loop narrows the map to the places inside it", async ({ page })
   const all = await count(page);
 
   await page.getByRole("button", { name: "Draw an area" }).click();
-  await expect(page.getByText("Circle the area: press and drag.")).toBeVisible();
+  await expect(page.getByText("Circle the area. Press and drag.")).toBeVisible();
 
   const box = await mapBox(page);
   const cx = box.x + box.width / 2;
@@ -81,6 +81,6 @@ test("a polygon carries over to what's on, and a city change clears it with a no
 
   await page.getByRole("button", { name: "Change city" }).click();
   await page.getByRole("menuitem", { name: /București/ }).click();
-  await expect(page.getByText("Your drawn area was cleared: it belonged to another city.")).toBeVisible();
+  await expect(page.getByText("Your drawn area was cleared because it belonged to another city.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Remove the drawn area" })).toHaveCount(0);
 });

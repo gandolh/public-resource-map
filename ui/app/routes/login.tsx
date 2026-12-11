@@ -6,7 +6,7 @@ import { Button } from "~/components/ui/Button";
 import { registerPath, safeNext } from "~/lib/authApi";
 import { useI18n } from "~/lib/i18n";
 
-export const meta: MetaFunction = () => [{ title: "Autentificare — CivicMap" }];
+export const meta: MetaFunction = () => [{ title: "Autentificare · CivicMap" }];
 
 export default function LoginRoute() {
   const { t } = useI18n();
