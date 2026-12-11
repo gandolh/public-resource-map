@@ -33,9 +33,8 @@ All settled, none open.
 
 1. The words in `ui/app/lib/i18n.tsx`, `ui/app/root.tsx`, the nine title files, `admin/sources.tsx` and `admin/review.tsx`,
    as the todo's tables say, plus the three Romanian "sign in" strings. Move the e2e lines that quote them.
-   Commit: "Unslop CivicMap's UI text".
 2. The look: the admin field takes the sign-in forms' field class; the review toolbar drops its blur and its 95% opacity.
-   Commit: "Unslop CivicMap's admin look".
+   One commit for both: "Unslop CivicMap's UI text and look" (review.tsx and sources.tsx carry both kinds of change).
 
 ## Files you OWN
 
@@ -54,3 +53,13 @@ lines that quote a changed string, and this brief's corpus entries.
 - `node cli.ts public-resource-map deploy` from vps-deploy (UI only).
 - Run `npm run test:e2e` (needs a browser).
 - Confirm whether the iaBilet development adapter exists; if not, reword `about.iabilet`.
+
+## Outcome
+
+Done 2026-12-11, commit `ee82ab5`. All 33 word rows and both look rows applied; three new keys (`admin.noVenueName`,
+`admin.until`, `search.chip`) in both dictionaries. Owner calls took the page's recommendations: calls 1 to 3 kept;
+call 4 changed `archive.mineSignIn`, `fav.signInBody` and `admin.signInTitle` to `Intră`. Call 5 not applied: no
+iaBilet adapter was found outside tests, so the owner confirms. The e2e lines for the titles, "Sign in", the cluster
+title and the draw-area messages moved. `npm run check` passed. Before and after shots of the admin screens (light
+1280, dark 390) look identical: the seeded data has no sources and no review rows, so the field and the toolbar don't
+show. `npm run test:e2e` was not run. Awaits a deploy (`deploy`).

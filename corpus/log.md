@@ -1,5 +1,9 @@
 # Log
 
+## [2026-12-11] done | Brief 13: unslop CivicMap's UI text and look
+
+The 33 word findings and 2 look findings of brief 12 are applied: dashes, page titles, admin blanks, colon connectors, one "Sign in", vague errors, the search chip's quotes, the admin field class and the toolbar's blur. Awaits a deploy (`deploy`). See [the brief](briefs/done/13-unslop-civicmaps-ui-text-and-look.md).
+
 ## [2026-11-24] done | Brief 09: migrations run from the API image
 
 `prm-migrate` now builds the `prod` stage and runs the compiled migrator, so it and `prm-api` are one image (229 MB; the migrate image was 926 MB locally, 1.39 GB on the box). The production install is scoped to `shared` and `backend`, which took the root `node_modules` layer from 122 MB to 56.7 MB. Awaits a deploy (`server`). See [the brief](briefs/done/09-migrations-run-from-the-api-image.md).

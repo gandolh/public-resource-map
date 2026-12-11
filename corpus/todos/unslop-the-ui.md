@@ -4,7 +4,7 @@ created: 2026-12-01
 status: promoted
 ---
 
-Promoted 2026-12-11 to [brief 13](../briefs/todo/13-unslop-civicmaps-ui-text-and-look.md).
+Promoted 2026-12-11 to [brief 13](../briefs/done/13-unslop-civicmaps-ui-text-and-look.md).
 
 The findings and the reasons are in [the wiki page](../wiki/ai-tells.md). This todo waits for the owner's go on it and
 on its five owner calls. No brief is filed yet. A pair row changes the Romanian and the English string together, and
