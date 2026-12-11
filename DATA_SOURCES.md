@@ -13,7 +13,7 @@ this file is generated from it, and a test fails when the two disagree.
 | CARTO basemaps (`carto`) | tiles | basemaps.cartocdn.com | The basemap (Positron and Dark Matter) when a CARTO key is set | Fetched by the visitor's browser | [CARTO basemap terms](https://carto.com/attributions) | Permitted | [© CARTO](https://carto.com/attributions) | 2026-11-28 |
 | Filarmonica Banatul (`filarmonica-banatul`) | event-publisher | filarmonicabanatul.ro | Concerts in Timișoara, from its public iCal feed | Read when an admin refreshes it; a person accepts each event | None stated | Permission pending | [Filarmonica Banatul](https://filarmonicabanatul.ro/evenimente/) | 2026-10-06 |
 | Teatrul Național Timișoara (`teatrul-national-timisoara`) | event-publisher | tntm.ro | Performances in Timișoara, from its public iCal feed | Read when an admin refreshes it; a person accepts each event | All rights reserved (site footer) | Permission pending | [Teatrul Național Timișoara](https://www.tntm.ro/) | 2026-10-06 |
-| iaBilet (`iabilet`) | event-publisher | iabilet.ro | Nothing in production; a proof-of-concept integration only | Read when an admin refreshes it; a person accepts each event | [iaBilet terms of use](https://www.iabilet.ro/terms/ro/) | **Forbidden** | [iaBilet](https://www.iabilet.ro/) | 2026-06-28 |
+| iaBilet (`iabilet`) | event-publisher | iabilet.ro | Nothing: no adapter reads it | Read when an admin refreshes it; a person accepts each event | [iaBilet terms of use](https://www.iabilet.ro/terms/ro/) | **Forbidden** | [iaBilet](https://www.iabilet.ro/) | 2026-06-28 |
 
 ## Where the credit is shown
 

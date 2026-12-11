@@ -343,7 +343,7 @@ const ro: Dict = {
   "about.notAggregators":
     "Nu preluăm evenimente de la agregatoare comerciale ale căror condiții interzic reutilizarea.",
   "about.iabilet":
-    "O integrare de probă cu iaBilet poate exista în versiunile de dezvoltare. Așteaptă permisiunea lor și e oprită în producție.",
+    "Nu folosim iaBilet. Condițiile lor interzic reutilizarea conținutului, așa că nu preluăm nimic de acolo până nu ne dau permisiunea.",
   "about.removeTitle": "Scoaterea unei surse",
   "about.remove":
     "Dacă publici evenimente pe care le preluăm și nu vrei să apară aici, scrie-ne și le scoatem, fără întrebări.",
@@ -733,7 +733,7 @@ const en: Dict = {
     "We don't sell tickets. When a source gives a ticket link we show it and send you there; otherwise the event says “No ticket link”.",
   "about.notAggregators": "We don't take events from commercial aggregators whose terms forbid reuse.",
   "about.iabilet":
-    "A proof-of-concept iaBilet integration may exist in development builds. It awaits their permission and is disabled in production.",
+    "We don't use iaBilet. Its terms forbid reusing its content, so we take nothing from it until it gives permission.",
   "about.removeTitle": "Removing a source",
   "about.remove":
     "If you publish events we pick up and don't want them here, write to us and we take them down, no questions asked.",

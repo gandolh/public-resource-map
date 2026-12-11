@@ -162,7 +162,7 @@ export const SOURCES = [
     kind: "event-publisher",
     name: "iaBilet",
     host: "iabilet.ro",
-    usedFor: "Nothing in production; a proof-of-concept integration only",
+    usedFor: "Nothing: no adapter reads it",
     delivery: "ingested",
     licence: { name: "iaBilet terms of use", url: "https://www.iabilet.ro/terms/ro/" },
     reuse: "forbidden",
