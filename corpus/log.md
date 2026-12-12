@@ -996,3 +996,7 @@ Done. [wiki/ai-tells.md](wiki/ai-tells.md) shows what an unslop pass would chang
 ## [2026-12-12] todo | Brief 16 filed: security updates: React Router, Node 24.24.0 and SQLite
 
 The owner asked for an audit of every dependency, not only npm's, with upgrades where there is a known fault, the end of support or a fix we need. `npm audit` reports 52 findings here, most in the docs site's build. [Brief 16](briefs/todo/16-security-updates-react-router-node-24-24-0-and-sqlite.md) has the versions, the reasons and the checks. The new versions were only resolved in a copy of the lockfile; nothing was installed or changed here.
+
+## [2026-12-12] todo | Brief 17 filed: Node 26.15.0 and npm 11.21.3
+
+The owner asked to move every repo to Node 26, and npm with it. [Brief 17](briefs/todo/17-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md) has the files and the versions; it comes after Brief 16. npm 11.21.3 comes with Node 26, and npm 12 waits for Node 27. In a trial run in a container, 8 web tests failed over Node's own `localStorage`; the brief has the cure. No code or version changed here.
