@@ -992,3 +992,7 @@ Done. [wiki/ai-tells.md](wiki/ai-tells.md) shows what an unslop pass would chang
 ## [2026-12-11] done | Brief 15: the about page says iaBilet is not used, and why
 
 2966ef9. The old line said an integration may exist in development builds; no adapter ever did. Both languages, the registry's `usedFor` and `DATA_SOURCES.md` now say it isn't used. See [the brief](briefs/done/15-the-about-page-says-iabilet-is-not-used.md).
+
+## [2026-12-12] todo | Brief 16 filed: security updates: React Router, Node 24.24.0 and SQLite
+
+The owner asked for an audit of every dependency, not only npm's, with upgrades where there is a known fault, the end of support or a fix we need. `npm audit` reports 52 findings here, most in the docs site's build. [Brief 16](briefs/todo/16-security-updates-react-router-node-24-24-0-and-sqlite.md) has the versions, the reasons and the checks. The new versions were only resolved in a copy of the lockfile; nothing was installed or changed here.
